@@ -97,6 +97,7 @@ const PA0={...GA,hr:[-.10,-.2,0],fD:[-.12,.42,.10,0],kD:[-.1,.3,1],h:[0,-.05,-.0
 const SAL={...GA,h:[0,-.02,0],hr:[-.15,-.3,0],fI:[.12,.28,.14,.5],fD:[-.12,.12,-.30,.8],R:[-.55,1.15,.0],L:[.52,1.25,.15]};
 const GS={...GA,h:[0,-.12,0],hr:[.06,-.45,0],t:[.14,-.25,0],R:[-.24,1.02,.12],a:[.42,.28,.86],b:[0,-.95,.3],L:[-.03,1.14,.56],pI:[.7,-.7,0],pD:[-.6,-.5,-.7],fI:[.16,0,.26,0],fD:[-.18,0,-.26,0],yF:[.05,-.6]};
 const ES0={...GS,h:[0,-.24,-.16],hr:[.05,-.7,0],t:[.12,-.5,0],R:[-.32,1.10,-.26],a:[.20,.02,.98],L:[-.20,1.12,.28],fI:[.16,0,.34,0],fD:[-.2,0,-.32,.1]},ES1={...GS,h:[0,-.26,.22],hr:[.22,.25,0],t:[.22,.35,0],R:[-.12,1.16,.62],a:[.02,.0,1],L:[.02,1.16,.18],fI:[.16,0,-.38,.6],fD:[-.16,0,.44,0],kD:[-.1,.1,1],yF:[.3,-.1]};
+const APO={...GS,h:[0,-.30,.02],hr:[.05,0,0],t:[.20,0,0],R:[-.34,1.10,.42],a:[1,.04,.05],b:[0,0,1],L:[.34,1.12,.42],pI:[.8,-.6,-.2],pD:[-.8,-.6,-.2],fI:[.24,0,.16,0],fD:[-.24,0,-.10,0]};
 const PL0={...GS,h:[0,0,-.05],t:[-.25,0,0],c:[-.1,0,0],R:[-.10,1.92,.12],a:[0,-1,.10],b:[0,.1,1],L:[.10,1.72,.16],pI:[.8,0,0],pD:[-.8,0,0]},PL1={...GS,h:[0,-.42,.10],hr:[.25,0,0],t:[.45,0,0],R:[-.08,1.20,.52],a:[0,-1,.05],b:[0,.05,1],L:[.09,1.00,.52],fI:[.18,0,.32,0],fD:[-.18,0,-.36,.6]};
 const REN={...GA,h:[0,-.46,-.02],hr:[.10,0,0],t:[.42,0,0],c:[.30,0,0],R:[-.24,.62,.30],L:[.22,.60,.32],fI:[.14,0,.28,0],fD:[-.15,.03,-.42,1.15],kI:[.1,.1,1],kD:[-.1,-.2,1],pI:[.7,-.2,-.6],pD:[-.7,-.2,-.6],yF:[.05,-.05]};
 const TAM={...GA,h:[0,-.16,-.10],hr:[-.05,.25,.05],t:[.22,.25,.08],c:[.35,.2,.2],R:[-.40,.85,.10],a:[-.3,-.3,.9],b:[0,-.9,.3],L:[.10,1.42,.34],fI:[.18,0,.24,0],fD:[-.20,0,-.32,.2]};
@@ -112,6 +113,9 @@ const AT={
   giro:{T:2.0,luz:.46,imp:.90,imp2:1.22,d:13,tipo:'para',cd:1.4,rad:2.75,f:8,clip:'giro',m:[[0,4],[.45,14],[.74,17.6],[.90,21.4],[1.06,28],[1.22,36.4],[1.40,43],[2.0,60]],dos:.5,todo:1},
   estocada:{T:1.75,luz:.44,imp:1.04,d:19,tipo:'para',cd:1.3,rad:1.7,f:9,k:[[0,GS],[.46,ES0,'out'],[.84,ES0],[1.0,ES1,'in'],[1.28,ES1],[1.75,GS]]},
   martillo:{T:2.35,luz:.60,imp:1.22,d:23,tipo:'rojo',cd:1.6,rad:2.7,f:10,clip:'salto',m:[[0,2],[.5,9],[.96,16],[1.10,19.4],[1.22,23.4],[1.5,26.5],[2.35,37]],dos:.9},
+  asalto:{T:2.25,luz:.46,imp:1.52,d:19,tipo:'para',cd:2.4,rad:1.7,f:9,k:[[0,GS],[.42,ES0,'out'],[.88,ES0],[1.0,ES1,'in'],[1.60,ES1],[2.25,GS]]},
+  cepo:{T:2.0,luz:.46,imp:.94,d:6,tipo:'suelo',cd:1.6,k:[[0,GS],[.42,PL0,'out'],[.80,PL0],[.94,PL1,'in'],[1.45,PL1],[2.0,GS]]},
+  glaciar:{T:3.0,luz:.60,imp:1.25,d:15,tipo:'suelo',cd:1.9,k:[[0,GS],[.50,PL0,'out'],[1.10,PL0],[1.25,PL1,'in'],[2.35,PL1],[3.0,GS]]},
   hielera:{T:1.95,luz:.46,imp:.94,d:15,tipo:'suelo',cd:1.6,k:[[0,GS],[.42,PL0,'out'],[.80,PL0],[.94,PL1,'in'],[1.40,PL1],[1.95,GS]]}};
 
 export function crearCaza(J,A,{cambia,vivo,todos}){
@@ -130,7 +134,7 @@ export function crearCaza(J,A,{cambia,vivo,todos}){
     if(f.e===1){const s=(f.dev?34:21)*J.dif.vel*dt;p.addScaledVector(f.v,s);if((f.br+=dt)>.02){f.br=0;fx.brasa(p,f.dev?'#ffd27a':'#bcd8ff',.2,.8)}
       if(f.dev){const e=f.de;if(vivo(e)&&Math.hypot(p.x-e.pos.x,p.z-e.pos.z)<.6){f.e=0;f.m.visible=false;C.hiere(e,60*J.dif.fuerza,p.clone(),{peso:.6},0);if(vivo(e)&&e.est!=='aturdido'){e.pois+=48;if(e.pois>=100)aturde(e)}continue}}
       else if(h.vivo&&Math.hypot(p.x-h.pos.x,p.z-h.pos.z)<.50&&p.y<2){const r=h.recibe(f.d,V(p.x-f.v.x*3,0,p.z-f.v.z*3),'para',4);if(r===2){f.dev=1;f.t=0;f.v.subVectors(f.de.pecho,p).normalize();apunta(f.m,f.v);J.dice('¡De vuelta!')}else if(r){f.e=0;f.m.visible=false;continue}}
-      if(J.bos.choca(p.x,p.z)&&p.y<2.4){fx.chispas(p,8,'#cfe2ff',4);J.son.piedra(.25);clavada(f)}else if(p.y<.12){p.y=.12;fx.polvo(p,3,1.2,.4);clavada(f)}else if(f.t>1.6){f.e=0;f.m.visible=false}}
+      if(!f.dev&&J.bos.choca(p.x,p.z)&&p.y<2.4){fx.chispas(p,8,'#cfe2ff',4);J.son.piedra(.25);clavada(f)}else if(p.y<.12){p.y=.12;fx.polvo(p,3,1.2,.4);clavada(f)}else if(f.t>1.6){f.e=0;f.m.visible=false}}
     else if(f.e===2){if(f.t>-.20){f.m.visible=true;p.copy(f.o).addScaledVector(f.v,f.t*70)}
       if(f.t>=0){p.copy(f.o).addScaledVector(f.v,-.10);p.y=Math.max(p.y,.02);fx.polvo(f.o,6,2.4,.6);fx.chispas(f.o,8,'#cfe2ff',4);fx.onda(f.o,1.5,'#bcd8ff',.3);J.son.piedra(.35);J.sacude(.12);if(h.vivo&&Math.hypot(h.pos.x-f.o.x,h.pos.z-f.o.z)<1.2)h.recibe(f.d,f.o,'suelo',4);clavada(f)}}
     else if(f.t>5){p.y-=dt*.7;if(f.t>6.6){f.e=0;f.m.visible=false}}}};
@@ -143,7 +147,7 @@ export function crearCaza(J,A,{cambia,vivo,todos}){
   const sobre=(o,a,L,p)=>{const x=p.x-o.x,z=p.z-o.z,s=x*Math.sin(a)+z*Math.cos(a);return s>.4&&s<L?Math.abs(x*Math.cos(a)-z*Math.sin(a)):99};
   // ---- hielo que brota del suelo
   const gE=new Forja();for(let k=0;k<6;k++)gE.mete(cono(.20-k*.018,1.5-k*.17,5),{m:M(k?Math.sin(k*2.4)*.34:0,(1.5-k*.17)*.38,k?Math.cos(k*2.4)*.34:0,k?Math.cos(k*2.4)*.5:0,k,k?-Math.sin(k*2.4)*.5:0),c:'#9cc9dc',rug:.25,luz:.05,f:1,tx:'hielo'});
-  const mE=material({esc:.8,borde:'#dff6ff',fb:.7,refl:1.1}),gEE=gE.geo(),ES=Array.from({length:14},()=>{const m=new THREE.Mesh(gEE,mE);m.visible=false;m.castShadow=true;esc.add(m);return{m,t:9,p:V()}});let ek=0;
+  const mE=material({esc:.8,borde:'#dff6ff',fb:.7,refl:1.1}),gEE=gE.geo(),ES=Array.from({length:32},()=>{const m=new THREE.Mesh(gEE,mE);m.visible=false;m.castShadow=true;esc.add(m);return{m,t:9,p:V()}});let ek=0;
   const brota=(p,de,d,dem=0,s=1)=>{const e=ES[ek=(ek+1)%ES.length];e.t=-dem;e.p.copy(p).setY(0);e.d=d;e.de=de;e.s=s;e.m.visible=false;e.m.rotation.y=entre(0,6)};
   const pasoE=dt=>{const h=H();for(const e of ES){if(e.t>3)continue;const a=e.t;e.t+=dt;
     if(a<0&&e.t>=0){if(J.bos.dist(e.p.x,e.p.z)>.6){e.t=9;continue}e.m.visible=true;e.m.position.copy(e.p);fx.rocas(e.p,4,'#a5dcf5',4,.12);fx.polvo(e.p,3,1.6,.6,'#d7ecf7',.4);J.son.hielo(.35);
@@ -153,10 +157,17 @@ export function crearCaza(J,A,{cambia,vivo,todos}){
   // una le pega a la otra por accidente
   const otra=e=>todos[e.v===4?5:4],cruce=(de,p,r)=>{const o=otra(de);if(vivo(o)&&o.est!=='aturdido'&&o.est!=='remate'&&o.est!=='salta'&&Math.hypot(o.pos.x-p.x,o.pos.z-p.z)<r+.3)estorba(de,o)};
   const estorba=(de,o)=>{o.vida-=90;fx.chispas(o.pecho,40,o.v===4?'#a5dcf5':'#cfe2ff',9);fx.destello(o.pecho,2.2,'#dcecff',.3);J.son.carne(1);J.sacude(.6);J.lento(.3,.5);if(o.vida<=0)rinde(o);else aturde(o);J.tras(.35,()=>di(o.v===5?'s3':'r3',4))};
-  const aturde=e=>{e.pois=0;e.alto=0;if(e.v===4)lin.visible=false;cambia(e,'aturdido',.12);J.son.desvio();fx.onda(e.pos,2.6,'#ffe08a',.4);J.dice('Aturdida')};
+  const aturde=(e,mudo)=>{e.pois=0;baja(e);if(e.v===4)lin.visible=false;cambia(e,'aturdido',.12);J.son.desvio();fx.onda(e.pos,2.6,'#ffe08a',.4);mudo||J.dice('Aturdida')};
+  // caer de la columna: el cuerpo sale hacia afuera mientras baja
+  const baja=e=>{if(e.col){const c=e.col,h=H().pos,a=Math.atan2(h.x-c.x,h.z-c.z);e.col=null;if(c.viva)e.imp.set(Math.sin(a)*3,0,Math.cos(a)*3)}};
+  // las columnas aguantan cuatro golpes, o uno fuerte y dos sencillos
+  const tumba=(c,n)=>{if(!c.viva)return;c.vida-=n;const p=V(c.x+(H().pos.x-c.x)*.5,1.2,c.z+(H().pos.z-c.z)*.5);fx.rocas(p,10,'#a8a196',5,.16);fx.polvo(p,8,3,.9);fx.chispas(p,10,'#ffe2b0',5);J.son.piedra(.9);J.sacude(.45);J.pausa_golpe(.05);J.vibra(25);c.m.position.x=c.x+(c.vida%2?.05:-.05);
+    if(c.vida<=0){J.bos.rompe(c);const e=todos[4];if(e&&e.col===c&&vivo(e)){e.col=null;e.vida-=150;J.dice('¡Abajo!');J.lento(.3,.5);H().furia=Math.min(100,H().furia+15);if(e.vida<=0)rinde(e);else aturde(e,1)}}};
 
   // ---- recibir golpes: aguante, tambaleo y rendición
-  C.hiere=(e,d,p,o={},eco)=>{if(!vivo(e)||e.est==='remate'||J.quieto)return;const pe=o.peso||0;if(e.est==='salta')d*=.4;if(e.est==='aturdido')d*=1.5;e.vida-=d;e.gol=pe||o.lanza?.9:.6;
+  C.hiere=(e,d,p,o={},eco)=>{if(!vivo(e)||e.est==='remate'||J.quieto)return;const pe=o.peso||0;
+    if(e.col&&e.est!=='salta'&&!o.lanza&&!eco)return tumba(e.col,pe?2:1);if(e.est==='impulso'&&o.lanza){e.vida-=d;if(e.vida<=0)return rinde(e);J.dice('¡En el aire!');J.lento(.3,.5);J.sacude(.8);fx.onda(e.pos,4,'#ffe08a',.5);return aturde(e,1)}
+    if(e.est==='salta')d*=.4;if(e.est==='aturdido')d*=1.5;e.vida-=d;e.gol=pe||o.lanza?.9:.6;
     fx.chispas(p,pe?24:12,'#d9e8ff',pe?8:5.5);fx.chispas(p,6,'#ffd9a0',5);fx.destello(p,pe?1.3:.8,'#e6f0ff',.14,Math.random()*3);if(!eco){J.son.carne(pe);J.sacude(pe?.5:.2);J.pausa_golpe(pe?.09:.05);J.vibra(pe?35:14)}
     X.set(e.pos.x-H().pos.x,0,e.pos.z-H().pos.z).normalize();e.imp.copy(X).multiplyScalar((pe?6:o.lanza?4:2)*(e.v===5?.6:1));
     if(e.vida<=0)return rinde(e);if(e.est==='aturdido')return;
@@ -164,42 +175,54 @@ export function crearCaza(J,A,{cambia,vivo,todos}){
     if(e.est==='salta')return;const luna=e.est==='ataque'&&(e.at===AT.luna||e.v===5);
     if(e.v===4){if(luna&&!o.lanza&&!pe)return;lin.visible=false;if(++e.nG>=4){e.nG=0;brinca(e)}else{cambia(e,'herido',.05);e.lar=.38}}
     else if(pe&&!luna){cambia(e,'herido',.05);e.lar=.42}};
-  const rinde=e=>{if(e.est==='rendida')return;e.vida=0;e.alto=0;lin.visible=false;if(H().va.hueso===e.h.pecho)H().llamar();cambia(e,'rendida',.45);J.son.carne(1);J.son.hielo(.6);J.lento(.25,.8);J.sacude(.7);fx.onda(e.pos,4,'#cfe2ff',.6);fx.polvo(e.pos,10,3,1);
-    const o=otra(e);if(vivo(o)){C.furiosa=o;o.pois=0;gap=2.6;o.cd=2.6;J.tras(1.0,()=>{vozT=0;di(e.v===4?'s4':'r4',6);if(vivo(o)){fx.onda(o.pos,7,o.v===5?'#8fd8ff':'#dce8ff',.8);fx.chispas(o.pecho,40,'#cfe2ff',8);J.son.carga();J.sacude(.5)}});const h=H();h.vida=Math.min(h.max,h.vida+25);J.titulo(o.v===5?'Skadi':'Artemisa',o.v===5?'Caza sola, y ahora también llueven flechas':'Su furia hiela las flechas')}
+  const rinde=e=>{if(e.est==='rendida')return;e.vida=0;lin.visible=false;if(H().va.hueso===e.h.pecho)H().llamar();baja(e);cambia(e,'rendida',.45);J.son.carne(1);J.son.hielo(.6);J.lento(.25,.8);J.sacude(.7);fx.onda(e.pos,4,'#cfe2ff',.6);fx.polvo(e.pos,10,3,1);
+    const o=otra(e);if(C.fas===1)acabaTor(0);if(vivo(o)){C.furiosa=o;if(o.est==='impulso')cambia(o,'quieto',.2);J.tras(2.2,()=>{if(C.furiosa===o&&vivo(o)&&act){if(o.v===5){J.clima.hielo_(1);J.son.hielo(1.2);J.sacude(.6);J.consejo2('hielo')}else{brinca(o);J.consejo2('columna')}}});o.pois=0;gap=2.6;o.cd=2.6;J.tras(1.0,()=>{vozT=0;di(e.v===4?'s4':'r4',6);if(vivo(o)){fx.onda(o.pos,7,o.v===5?'#8fd8ff':'#dce8ff',.8);fx.chispas(o.pecho,40,'#cfe2ff',8);J.son.carga();J.sacude(.5)}});const h=H();h.vida=Math.min(h.max,h.vida+25);J.titulo(o.v===5?'Skadi':'Artemisa',o.v===5?'Cubre el claro de hielo':'Caza desde lo alto de las columnas')}
     else{act=false;J.quieto=true;H().inv=9;J.tras(1.5,()=>J.ganaCaza())}};
   // el remate no las mata: las deja en el suelo y se levantan
   C.finRemate=(e,cae)=>{if(e.vida<=0){rinde(e);return}cambia(e,'alza',.1);e.cae=cae;e.pois=0;e.cd=1.2;gap=.8};
   // salto largo al otro lado del claro
   const brinca=e=>{lin.visible=false;const h=H().pos;let b=-9;for(let k=0;k<10;k++){const a=k*.628+turno*.2,r=9.6+(k%2)*1.6,x=Math.sin(a)*r,z=Math.cos(a)*r;const d=Math.hypot(x-h.x,z-h.z),w=Math.hypot(x-e.pos.x,z-e.pos.z);const s=-Math.abs(d-9.5)-w*.22-(J.bos.choca(x,z,1)?9:0);if(s>b){b=s;U.set(x,0,z)}}
-    e.sa=U.clone();e.s0=e.pos.clone();e.saT=lim(e.s0.distanceTo(U)/11,.55,1.05);e.cBr=5;cambia(e,'salta',.08);fx.polvo(e.pos,8,3,.8);J.son.zum(0)};
+    let col=null;if(e.v===4&&C.furiosa===e){let m=-99;for(const c of J.bos.cols)if(c.viva&&c!==e.col){const d=Math.hypot(c.x-h.x,c.z-h.z),s=-Math.abs(d-9)+Math.random()*3;if(s>m){m=s;col=c}}if(!col)col=e.col;if(col)U.set(col.x,0,col.z)}e.a0=e.alto||0;e.col=null;e.sc=col;
+    e.sa=U.clone();e.s0=e.pos.clone();e.saT=lim(e.s0.distanceTo(U)/11,.55,1.05)+(col?.15:0);e.cBr=5;cambia(e,'salta',.08);fx.polvo(e.pos,8,3,.8);J.son.zum(0)};
 
   // ---- decidir y moverse
-  const empieza=(e,n)=>{e.at=AT[n];e.atN=n;e.dado=e.dado2=e.avi=0;cambia(e,'ataque',.14);if(n!=='cruz')gap=(C.furiosa?.45:1.05)*Math.max(.88,J.dif.pausa)};
+  const empieza=(e,n)=>{e.ch=0;e.at=AT[n];e.atN=n;e.dado=e.dado2=e.avi=0;cambia(e,'ataque',.14);if(n!=='cruz')gap=(C.furiosa?.45:1.05)*Math.max(.88,J.dif.pausa)};
   const escoge=(e,d)=>{const r=Math.random(),f=C.furiosa===e,h=H().pos;turno++;
+    if(e.col){e.nT=(e.nT||0)+1;return ['triple','flecha','lluvia'][e.nT%3]}
+    if(e.v===5&&C.fas===1&&!f&&d>4)return 'asalto';if(e.v===5&&f&&(e.n||0)%3===2){e.n++;return r<.6?'glaciar':'asalto'}
     if(e.v===4){if(d<2.3)return 'patada';const L=['flecha','triple','flecha','luna','lluvia'];let n=L[(e.n=(e.n||0)+1)%5];if(f&&r<.35)n='hielera';if(n!=='lluvia'&&n!=='hielera'){const a=Math.atan2(h.x-e.pos.x,h.z-e.pos.z);if(largo(e.pos,a)<d-.6)n='lluvia'}return n}
     e.n=(e.n||0)+1;if(f&&e.n%4===0)return 'lluvia5';if(d>6)return r<.55?'hielera':'estocada';if(d>3.2)return r<.6?'estocada':'hielera';return e.n%5===4?'martillo':e.n%3===2?'giro':'barre'};
   C.mente=(e,dt)=>{const h=H().pos,dx=h.x-e.pos.x,dz=h.z-e.pos.z,d=Math.hypot(dx,dz)||.01,a=Math.atan2(dx,dz),f=C.furiosa===e,v=J.dif.vel*(f?1.12:1);let sx=0,sz=0;e.cd-=dt;e.cBr-=dt;e.pois=Math.max(0,(e.pois||0)-3*dt);
-    if(e.est==='quieto'){e.yaw+=lim(angulo(a-e.yaw),-6*dt,6*dt);const libreA=act&&!J.quieto&&H().vivo&&!A.enRemate();
-      if(libreA&&e.v===4&&d<3.4&&e.cBr<=0&&e.cd>.2){brinca(e)}
+    if(e.est==='quieto'){if(C.fas===1&&e.v===5&&d<5&&(e.cerT=(e.cerT||0)+dt)>3.4&&!A.enRemate()){e.cerT=0;brinca(e);return}if(f&&e.v===4&&(e.col?e.nT>=3&&e.cd<=.3:J.bos.cols.some(c=>c.viva)&&e.cd<=.4)&&act&&!J.quieto){brinca(e);return}
+      e.yaw+=lim(angulo(a-e.yaw),-6*dt,6*dt);const libreA=act&&!J.quieto&&H().vivo&&!A.enRemate();
+      if(e.col){if(libreA&&e.cd<=0&&gap<=0)empieza(e,escoge(e,d))}
+      else if(libreA&&e.v===4&&d<3.4&&e.cBr<=0&&e.cd>.2){brinca(e)}
       else if(libreA&&e.cd<=0&&gap<=0&&Math.abs(angulo(a-e.yaw))<.5&&!(todos.some(o=>o!==e&&o.v>=4&&o.est==='ataque'&&o.at.tipo==='rojo'&&!o.dado))){let n=escoge(e,d);if(n==='lluvia5'){e.cd=1;gap=.6;llueve(5);J.son.lanza()}else if(e.v===5&&n==='barre'&&d>2.4){const s=3.6*v;sx=dx/d*s;sz=dz/d*s;e.n--}else empieza(e,n)}
-      else if(act){if(e.v===4){const r=d-8.6,s=Math.abs(r)>.6?lim(r*1.2,-2.8,2.4):0;sx=dx/d*s+dz/d*e.lado*1.5;sz=dz/d*s-dx/d*e.lado*1.5;if(Math.random()<dt*.35)e.lado*=-1}
-        else{const r=d-(e.cd<=.6?2.1:3.8),s=Math.abs(r)>.3?lim(r*1.6,-1.6,3.6):0;sx=(dx/d*s+dz/d*e.lado*.9)*v;sz=(dz/d*s-dx/d*e.lado*.9)*v;if(Math.random()<dt*.3)e.lado*=-1}
+      else if(act){if(e.v===4){const r=d-(C.fas===1?10.5:8.6),s=Math.abs(r)>.6?lim(r*1.2,-2.8,2.4):0;sx=dx/d*s+dz/d*e.lado*1.5;sz=dz/d*s-dx/d*e.lado*1.5;if(Math.random()<dt*.35)e.lado*=-1}
+        else{const r=d-(C.fas===1&&e.cd<1.2?8.2:e.cd<=.6?2.1:3.8),s=Math.abs(r)>.3?lim(r*1.6,-1.6,3.6):0;sx=(dx/d*s+dz/d*e.lado*.9)*v;sz=(dz/d*s-dx/d*e.lado*.9)*v;if(Math.random()<dt*.3)e.lado*=-1}
         const o=otra(e);if(vivo(o)){const x=e.pos.x-o.pos.x,z=e.pos.z-o.pos.z,m=Math.hypot(x,z)||.01;if(m<2.2){sx+=x/m*(2.2-m)*2.4;sz+=z/m*(2.2-m)*2.4}}}}
-    else if(e.est==='ataque'){const B=e.at,t=e.t*v,n=e.atN;const sigue=n==='luna'?1.72:n==='estocada'?.80:B.imp-.12;if(t<sigue)e.yaw+=lim(angulo(a-e.yaw),-(n==='luna'?2.6:6)*dt,(n==='luna'?2.6:6)*dt);
+    else if(e.est==='ataque'){const B=e.at,t=e.t*v,n=e.atN;const sigue=n==='luna'?1.72:n==='estocada'?.80:n==='asalto'?.90:B.imp-.12;if(t<sigue)e.yaw+=lim(angulo(a-e.yaw),-(n==='luna'?2.6:6)*dt,(n==='luna'?2.6:6)*dt);
       if(!e.avi&&t>=B.luz){e.avi=1;const ro=B.tipo==='rojo',q=fx.destello(e.v===4?e.arcoP:e.punta,ro?2.6:1.9,ro?'#ff4a2a':'#ffd45a',.42,ro?.785:0);q.sigue=e.v===4?e.arcoP:e.punta;J.son.alerta(ro);J.ayuda&&J.ayuda(ro);J.aviso&&J.aviso(e.cab,ro);if(n==='luna')J.consejoLuna&&J.consejoLuna()}
       if(n==='luna'){e.lu=largo(e.pos,e.yaw);if(t>.5&&t<B.imp){lin.visible=true;lin.position.set(e.pos.x+Math.sin(e.yaw)*.6,.045,e.pos.z+Math.cos(e.yaw)*.6);lin.rotation.y=e.yaw;lin.scale.set(1.5,1,e.lu-.6);mA.uniforms.k.value=suave((t-.5)/(B.imp-.5));mA.uniforms.a.value=(t>sigue?.75+.25*Math.sin(t*50):.75)*suave((t-.5)/.2);if(Math.random()<dt*50)fx.iman(T.copy(e.arcoP).add(U.set(entre(-1,1),entre(-.6,1),entre(-1,1))).clone(),()=>e.arcoP,'#bcd8ff')}}
+      if(n==='asalto'&&t>.92&&t<1.56&&!e.ch){const g=C.furiosa===e?1.1:1,x=e.pos.x+Math.sin(e.yaw)*.9,z=e.pos.z+Math.cos(e.yaw)*.9,c=J.bos.cols.find(c=>c.viva&&Math.hypot(c.x-x,c.z-z)<1.15);if(Math.random()<dt*50)fx.polvo(e.pos,2,1.6,.6,'#d7ecf7',.4);
+        if(c){e.ch=1;tumba(c,4);e.vida-=120;if(e.vida<=0)return rinde(e);J.dice('¡Contra la columna!');J.son.golpazo();J.lento(.3,.5);return aturde(e,1)}
+        if(Math.hypot(x,z)<13.2){const s=(d>1.2||e.dado?15:4)*v*g;sx=Math.sin(e.yaw)*s;sz=Math.cos(e.yaw)*s}if(!e.dado&&d<B.rad&&Math.abs(angulo(a-e.yaw))<1.1){e.dado=1;pega(e,dx,dz,d)}}
       if(n==='estocada'&&t>.82&&t<1.12){const s=(d>1.2||e.dado?13:4)*v;sx=Math.sin(e.yaw)*s;sz=Math.cos(e.yaw)*s;if(!e.dado&&d<B.rad&&Math.abs(angulo(a-e.yaw))<1.1){e.dado=1;pega(e,dx,dz,d)}cruce(e,T.set(e.pos.x+Math.sin(e.yaw),0,e.pos.z+Math.cos(e.yaw)),.7)}
       else if((n==='barre'||n==='cruz'||n==='martillo')&&t>B.imp-.26&&t<B.imp){const s=lim((d-1.5)/.2,0,n==='martillo'?10:7);sx=Math.sin(e.yaw)*s;sz=Math.cos(e.yaw)*s}else if(n==='giro'&&t>.7&&t<1.3){const s=lim((d-1.3)/.3,0,3.4);sx=dx/d*s;sz=dz/d*s}
-      if(!e.dado&&t>=B.imp){e.dado=1;suelta(e,n,B,dx,dz,d,a)}
+      if(!e.dado&&t>=B.imp){e.dado=1;if(n!=='asalto')suelta(e,n,B,dx,dz,d,a)}
       if(B.imp2&&!e.dado2&&t>=B.imp2){e.dado2=1;J.son.zum(1);if(d<B.rad)pega(e,dx,dz,d)}
       if(B.sig&&t>=1.0&&e.est==='ataque'&&d<3.4&&(e.n%2||f)){empieza(e,B.sig);e.cd=0}
       else if(e.est==='ataque'&&t>=B.T){e.cd=B.cd*Math.max(.88,J.dif.pausa)*(f?.62:1)*entre(.8,1.25);cambia(e,'quieto',.25);if(n==='patada')brinca(e)}}
-    else if(e.est==='salta'){const k=Math.min(1,e.t/e.saT);e.pos.lerpVectors(e.s0,e.sa,k*(2-k)*.6+k*.4);e.alto=Math.sin(k*Math.PI)*(1.0+e.saT*1.0);e.yaw+=lim(angulo(a-e.yaw),-9*dt,9*dt);if(k>=1){e.alto=0;fx.polvo(e.pos,8,3,.8);J.son.pisada&&J.son.pisada(.3);e.cd=Math.min(e.cd,.5);cambia(e,'quieto',.2)}}
+    else if(e.est==='salta'){const k=Math.min(1,e.t/e.saT);e.pos.lerpVectors(e.s0,e.sa,k*(2-k)*.6+k*.4);e.alto=mez(e.a0||0,e.sc?e.sc.top:0,k)+Math.sin(k*Math.PI)*(1.0+e.saT*(e.sc?1.8:1.0));e.yaw+=lim(angulo(a-e.yaw),-9*dt,9*dt);if(k>=1){if(e.sc&&e.sc.viva){e.col=e.sc;e.alto=e.sc.top;e.nT=0}else e.alto=e.sc?.01:0;fx.polvo(e.pos,8,3,.8);J.son.pisada&&J.son.pisada(.3);e.cd=Math.min(e.cd,.5);cambia(e,'quieto',.2)}}
+    else if(e.est==='apoya'){e.yaw+=lim(angulo(a-e.yaw),-5*dt,5*dt);if(e.t>1.75){e.cd=1.1;cambia(e,'quieto',.25)}}
+    else if(e.est==='impulso')vuelo(e,dt,a);
     else if(e.est==='herido'){if(e.t>e.lar)cambia(e,'quieto',.2)}
     else if(e.est==='aturdido'){if(e.t>3.6){cambia(e,'quieto',.3);e.cd=.4}}
     else if(e.est==='alza'){if(e.t>1.15){e.cd=.6;cambia(e,'quieto',.3);if(e.v===4)brinca(e)}}
+    if(e.alto>0&&!e.col&&e.est!=='salta'&&e.est!=='impulso'){e.vy=(e.vy||0)+22*dt;e.alto-=e.vy*dt;if(e.alto<=0){e.alto=0;if(e.vy>4){fx.polvo(e.pos,10,3.5,1);J.son.piedra(.6);J.sacude(.4)}e.vy=0}}else e.vy=0;
+    if(e.col){e.vel.set(0,0,0);e.pos.x=e.col.x;e.pos.z=e.col.z;e.alto=e.col.top}
     if(e.qT>0&&vivo(e)&&e.est!=='remate'){e.qT-=dt;e.vida-=11*(J.pod&&J.pod.brasa?1.8:1)*dt;if(Math.random()<dt*22)fx.brasa(e.pecho,'#ff8a2a',1.1);if(e.vida<=0)rinde(e)}
-    if(e.est==='remate'||e.est==='salta'){e.vel.set(0,0,0);return}
+    if(e.est==='remate'||e.est==='salta'||e.est==='impulso'||e.col){e.vel.set(0,0,0);return}
     if(e.est==='ataque'&&(sx||sz))e.vel.set(sx,0,sz);else{e.vel.x=amor(e.vel.x,sx,8,dt);e.vel.z=amor(e.vel.z,sz,8,dt)}e.imp.multiplyScalar(Math.exp(-6*dt));e.pos.x+=(e.vel.x+e.imp.x)*dt;e.pos.z+=(e.vel.z+e.imp.z)*dt;J.limite(e.pos,.3)};
   const pega=(e,dx,dz,d)=>{const B=e.at,r=H().recibe(B.d,e.pos,B.tipo,B.f||6);if(r===2){e.pois+=e.v===5?42:55;e.imp.set(-dx/d*5,0,-dz/d*5);e.gol=.8;if(e.pois>=100)aturde(e);else{cambia(e,'herido',.06);e.lar=.85;e.cd=.5}}return r};
   const llueve=n=>{const h=H();for(let i=0;i<n;i++){const a=entre(0,6.28),r=i?entre(1.6,4.2):0;T.set(h.pos.x+Math.sin(a)*r+h.v.x*(i?0:.35),0,h.pos.z+Math.cos(a)*r+h.v.z*(i?0:.35));J.limite(T,.4);C.lluvia(T,1.05+i*.14,AT.lluvia.d)}};
@@ -207,16 +230,38 @@ export function crearCaza(J,A,{cambia,vivo,todos}){
     if(n==='flecha'||n==='triple'){J.son.lanza();const p=e.arcoP.clone();T.set(h.pos.x+h.v.x*.16-p.x,1.15-p.y,h.pos.z+h.v.z*.16-p.z).normalize();for(const g of n==='triple'?[-.24,0,.24]:f?[-.05,.05]:[0])dispara(e,p,T.clone().applyAxisAngle(UP,g),B.d);fx.destello(p,.7,'#dcecff',.12)}
     else if(n==='lluvia'){J.son.lanza();for(let i=0;i<3;i++)fx.chispas(e.arcoP,6,'#cfe2ff',4,{dir:V(0,2,0)});llueve(f?7:5)}
     else if(n==='hielera'){J.son.hielo(1);J.sacude(.35);const s0=e.v===5?1.5:2;for(let i=0;i<9;i++)brota(T.set(e.pos.x+Math.sin(e.yaw)*(s0+i*1.2),0,e.pos.z+Math.cos(e.yaw)*(s0+i*1.2)),e,B.d,.05+i*.075,1+.02*i)}
+    else if(n==='cepo'){J.son.hielo(1);J.sacude(.3);const p=V(h.pos.x+h.v.x*.45,0,h.pos.z+h.v.z*.45);J.limite(p,.2);fx.aviso(p,1.7,.85);J.tras(.85,()=>{if(!act)return;for(let i=0;i<5;i++){const g=i*1.257;brota(T.set(p.x+Math.sin(g)*1.25,0,p.z+Math.cos(g)*1.25),e,0,i*.02,.55)}fx.onda(p,2.4,'#a5dcf5',.35);J.son.hielo(1.1);const H0=H();if(H0.vivo&&Math.hypot(H0.pos.x-p.x,H0.pos.z-p.z)<1.7&&H0.inv<=0){H0.recibe(B.d,p,'suelo',0);if(H0.vivo){H0.congela(1.5);J.consejo2('cepo')}}});J.tras(.55,()=>{const o=todos[4];if(act&&vivo(o)&&o.est==='quieto'){vozT=0;di('r8',4);empieza(o,'flecha')}})}
+    else if(n==='glaciar'){J.son.hielo(1.2);J.sacude(.6);const p=e.pos.clone();fx.onda(p,3,'#a5dcf5',.5);fx.grieta(p,2.2,.2);const g0=Math.random()*6.28;[[2.4,6,.05],[4.6,9,.60],[6.9,12,1.15]].forEach(([r,m,t],j)=>{const hu=g0+j*2.1;for(let i=0;i<m;i++){const g=i/m*6.283+j*.3;if(Math.abs(angulo(g-hu))<.62)continue;const q=V(p.x+Math.sin(g)*r,0,p.z+Math.cos(g)*r);if(J.bos.dist(q.x,q.z)>.3)continue;brota(q,e,B.d,t,1.05)}});J.tras(.5,()=>J.son.hielo(.9));J.tras(1.05,()=>J.son.hielo(1))}
     else if(n==='martillo'){const p=V(e.pos.x+Math.sin(e.yaw)*1.7,0,e.pos.z+Math.cos(e.yaw)*1.7);fx.polvo(p,12,4,1.2);fx.grieta(p,2.0,0);fx.onda(p,3.2,'#a5dcf5',.4);J.son.piedra(.9);J.son.hielo(.8);J.sacude(.7);for(let i=0;i<7;i++){const g=i*.9;brota(T.set(p.x+Math.sin(g)*1.35,0,p.z+Math.cos(g)*1.35),e,0,.02+i*.012,.85)}if(Math.hypot(h.pos.x-p.x,h.pos.z-p.z)<2.1)h.recibe(B.d,e.pos,'rojo',B.f)}
     else if(n==='luna'){lin.visible=false;const L=e.lu,p=e.arcoP;rT=.42;ray.visible=true;ray.position.copy(p);ray.rotation.set(0,e.yaw,0);ray.scale.set(.20,.20,L);J.son.lanza();J.son.trueno();J.sacude(.6);J.lento(.5,.12);fx.destello(p,1.5,'#dcecff',.2);const x=Math.sin(e.yaw),z=Math.cos(e.yaw);for(let s=1;s<L;s+=1.3)fx.chispas(T.set(e.pos.x+x*s,1.3,e.pos.z+z*s),2,'#bcd8ff',3);T.set(e.pos.x+x*L,1.2,e.pos.z+z*L);fx.chispas(T,30,'#dcecff',9);fx.rocas(T,8,'#b5ae9f',5,.14);
       const o=otra(e);if(sobre(e.pos,e.yaw,L,h.pos)<.85)h.recibe(B.d,e.pos,'rojo',10);if(vivo(o)&&o.est!=='remate'&&sobre(e.pos,e.yaw,L,o.pos)<.95)estorba(e,o)}
     else{J.son.zum(n==='giro'?1:0);const da=Math.abs(angulo(a-e.yaw));if(d<B.rad&&(B.todo||da<1.15))pega(e,dx,dz,d);if(n!=='patada')cruce(e,T.set(e.pos.x+Math.sin(e.yaw)*1.2,0,e.pos.z+Math.cos(e.yaw)*1.2),.7)}}
 
+  // ---- los dos momentos especiales: la noche blanca a media vida y los ataques en pareja
+  let duT=11,duN=0,torT=0;
+  const entraTor=()=>{C.fas=1;torT=44;gap=2.6;duT=10;lin.visible=false;for(const f of FL)if(f.e===2){f.e=0}for(const v of [4,5]){const e=todos[v];if(e.est!=='aturdido'){brinca(e);e.cd=2.4+(v===5?1.2:0)}e.cerT=0}
+    J.clima.tormenta_(1);J.son.trueno();J.son.carga();J.relampago();J.sacude(.8);J.vibra([40,60,120]);J.son.nivel(3);H().inv=Math.max(H().inv,1);J.titulo('La noche blanca','Apagaron el fuego. Enciende los braseros');vozT=0;di('r7',5);J.tras(1.9,()=>{vozT=0;di('s6',5)});J.consejo2('fuego')};
+  const acabaTor=n=>{C.fas=2;J.clima.tormenta_(0);J.son.nivel(2);if(n){J.dice('El fuego las descubre');J.son.golpazo();J.sacude(.7);H().vida=Math.min(H().max,H().vida+20);for(const v of [4,5]){const e=todos[v];if(vivo(e)&&e.est!=='remate'){if(e.est==='salta')e.alto=.01;aturde(e,1)}}}};
+  const libre2=()=>vivo(todos[4])&&vivo(todos[5])&&todos[4].est==='quieto'&&todos[5].est==='quieto'&&!A.enRemate()&&H().vivo&&!J.quieto;
+  // 1: Skadi le congela los pies y Artemisa dispara. 2: Artemisa sube a la lanza y salta por encima
+  function duo(n){const a=todos[4],s=todos[5];gap=n===1?2.6:3.2;a.cd=Math.max(a.cd,2.4);if(n===1){empieza(s,'cepo');gap=2.4;return}
+    cambia(s,'apoya',.18);cambia(a,'impulso',.12);a.s0=a.pos.clone();a.ya=0;vozT=0;di('s7',5);J.son.zum(0);const h=H().pos,dx=h.x-s.pos.x,dz=h.z-s.pos.z,d=Math.hypot(dx,dz)||1;a.i1=V(s.pos.x+dx/d*.55,0,s.pos.z+dz/d*.55);const L=Math.min(d+5.5,14);a.i2=V(s.pos.x+dx/d*L,0,s.pos.z+dz/d*L);J.limite(a.i2,1)}
+  const vuelo=(e,dt,a)=>{const t=e.t,h=H().pos;e.yaw+=lim(angulo(a-e.yaw),-8*dt,8*dt);if(t<.55){const k=t/.55;e.pos.lerpVectors(e.s0,e.i1,k);e.alto=k*1.15+Math.sin(k*3.1416)*1.1}
+    else if(t<.8)e.alto=1.15-(t<.68?.10:0);
+    else{const k=Math.min(1,(t-.8)/1.6);if(!e.ya){e.ya=1;fx.onda(e.i1,3,'#a5dcf5',.4);J.son.zum(1);J.sacude(.3);const q=fx.destello(e.arcoP,2,'#ffd45a',.42);q.sigue=e.arcoP;J.son.alerta(0);J.aviso&&J.aviso(e.cab,0);J.consejo2('aire')}
+      e.pos.lerpVectors(e.i1,e.i2,k);e.alto=mez(1.15,0,k)+Math.sin(k*3.1416)*3.9;if(e.ya===1&&t>1.45){e.ya=2;J.son.lanza();fx.chispas(e.arcoP,16,'#cfe2ff',6);fx.destello(e.arcoP,1,'#dcecff',.15);for(let i=0;i<8;i++){const g=i*.785,r=i%2?2.6:1.5;T.set(h.x+Math.sin(g)*r,0,h.z+Math.cos(g)*r);J.limite(T,.3);C.lluvia(T,.75+i*.05,12)}T.set(h.x,0,h.z);C.lluvia(T,.70,14)}
+      if(k>=1){e.alto=0;fx.polvo(e.pos,10,3.4,.9);J.son.pisada&&J.son.pisada(.5);e.cd=1.4;cambia(e,'quieto',.22)}}};
+  const guion=dt=>{if(!act||J.quieto||!H().vivo)return;const a=todos[4],s=todos[5];if(!a||!s)return;
+    if(C.fas===0&&vivo(a)&&vivo(s)&&!A.enRemate()&&a.est!=='remate'&&s.est!=='remate'&&a.est!=='alza'&&s.est!=='alza'){const x=a.vida/a.max,y=s.vida/s.max;if(Math.min(x,y)<=.52||x+y<=1.25)entraTor()}
+    if(C.fas===1){torT-=dt;const n=J.clima.prendidos;if(n>=3)acabaTor(1);else if(torT<0)acabaTor(0)}
+    if(!C.furiosa&&(duT-=dt)<0&&gap<=0&&libre2()){const d=a.pos.distanceTo(s.pos);duN++;duo(C.fas===1||duN%2?1:2);duT=entre(13,18)*Math.max(.88,J.dif.pausa)}};
+
   // ---- animación
   const cu=(m,t)=>{let i=0;while(i<m.length-2&&t>=m[i+1][0])i++;const a=m[i],b=m[i+1];return mez(a[1],b[1],lim((t-a[0])/(b[0]-a[0]),0,1))};
   C.pose=e=>{const Q=e.Q,B0=e.v===4?GA:GS,vv=J.dif.vel*(C.furiosa===e?1.12:1),v=Math.hypot(e.vel.x,e.vel.z);let o;e.tensa=0;
     if(e.est==='ataque'){const t=e.t*vv,B=e.at;if(B.k){o=copia(cuadro(Q,B.k,t,B0));if(e.v===4&&e.atN!=='patada'){e.tensa=e.atN==='hielera'?0:t>.28&&t<B.imp?1:0}}else{clip(Q,B.clip,cu(B.m,t)/30);Q.dos=[B.dos||0];Q.c=[-.05,0,0];o=Q}}
-    else if(e.est==='salta')o=copia(SAL);else if(e.est==='rendida'){o=copia(REN);o.t[0]+=Math.sin(J.t*2.2)*.03}
+    else if(e.est==='salta')o=copia(SAL);else if(e.est==='apoya'){o=copia(APO);const s=e.t>.55&&e.t<.8?-.10:e.t>=.8&&e.t<1.0?.14:0;o.R[1]+=s;o.L[1]+=s;o.h[1]+=s*.7}
+    else if(e.est==='impulso'){const t=e.t;if(t<.8||t>2.05)o=copia(SAL);else{o=copia(t<1.45?AP1:AP2);o.t[0]=.45;o.c[0]=.25;o.fI=SAL.fI.slice();o.fD=SAL.fD.slice();e.tensa=t<1.45?1:0}}else if(e.est==='rendida'){o=copia(REN);o.t[0]+=Math.sin(J.t*2.2)*.03}
     else if(e.est==='herido'){clip(Q,e.v===4?'golpeA':'golpeB',Math.min(e.t*(.6/e.lar)+.05,.8));Q.dos=[0];Q.c=[.1,0,.1];Q.a=B0.a;Q.b=B0.b;o=Q}
     else if(e.est==='aturdido'){const s=Math.sin(e.t*4.5)*.08;o=copia(TAM);o.t[0]+=s;o.t[1]-=s;o.h[0]+=s*.4;if(e.v===5){o.a=[-.1,.1,.99]}}
     else if(e.est==='alza'){clip(Q,'muere',Math.max(.05,2.3*(1-suave(e.t/1.1))));const k=1-suave((e.t-.35)/.5);Q.a=[mez(B0.a[0],-.95,k),mez(B0.a[1],.05,k),mez(B0.a[2],.3,k)];Q.b=B0.b;Q.dos=[0];Q.c=[0,0,0];o=Q}
@@ -236,9 +281,9 @@ export function crearCaza(J,A,{cambia,vivo,todos}){
     for(let k=dt;k>1e-6;k-=1/60){const d=Math.min(k,1/60);g[2]+=((tx-g[0])*70-g[2]*8)*d;g[3]+=((tz-g[1])*70-g[3]*8)*d;g[0]=lim(g[0]+g[2]*d,-.12,1);g[1]=lim(g[1]+g[3]*d,-.6,.6)}
     h.capa1.rotation.set(Math.max(0,g[0])*.45,0,g[1]*.35);h.capa2.rotation.set(g[0]*.45+g[2]*.02,0,g[1]*.4);h.capa3.rotation.set(g[0]*.35+g[2]*.03+.05*Math.sin(vi*2.3),0,g[1]*.4);h.tr1.rotation.set(Math.max(0,g[0])*.35,0,g[1]*.4);h.tr2.rotation.set(g[0]*.4,0,g[1]*.5);h.tr3.rotation.set(g[0]*.4+g[2]*.03,0,g[1]*.5)};
 
-  C.entra=()=>{act=false;C.furiosa=null;gap=1.6;fin=0;turno=0;for(const v of [4,5]){const e=todos[v];e.max=e.vida=v===4?2250:2800;e.est='quieto';e.t=0;e.pois=e.alto=e.nG=e.qT=e.gol=0;e.n=v===4?0:-1;e.cBr=2;e.cd=v===4?1.2:2.4;e.vel.set(0,0,0);e.imp.set(0,0,0);e.fuera=0;e.esco=0;e.pos.set(v===4?-4.6:3.2,0,v===4?-6.5:-4.8);e.yaw=Math.atan2(H().pos.x-e.pos.x,H().pos.z-e.pos.z);e.P=copia(v===4?GA:GS);e.prev=copia(e.P);e.o.raiz.visible=e.o.arma.visible=true}};
+  C.entra=()=>{act=false;C.fas=0;duT=11;duN=0;J.bos.repara();J.clima.limpia();for(const v of [4,5])todos[v].col=todos[v].sc=null;C.furiosa=null;gap=1.6;fin=0;turno=0;for(const v of [4,5]){const e=todos[v];e.max=e.vida=v===4?2250:2800;e.est='quieto';e.t=0;e.pois=e.alto=e.nG=e.qT=e.gol=0;e.n=v===4?0:-1;e.cBr=2;e.cd=v===4?1.2:2.4;e.vel.set(0,0,0);e.imp.set(0,0,0);e.fuera=0;e.esco=0;e.pos.set(v===4?-4.6:3.2,0,v===4?-6.5:-4.8);e.yaw=Math.atan2(H().pos.x-e.pos.x,H().pos.z-e.pos.z);e.P=copia(v===4?GA:GS);e.prev=copia(e.P);e.o.raiz.visible=e.o.arma.visible=true}};
   C.pelea=()=>{act=true};
-  C.limpia=()=>{act=false;C.furiosa=null;vozT=0;for(const f of FL){f.e=0;f.m.visible=false}for(const e of ES){e.t=9;e.m.visible=false}lin.visible=ray.visible=false;if(todos[4])todos[4].o.fle.visible=false};
-  C.paso=dt=>{J.dt=dt;gap-=dt;vozT-=dt;pasoF(dt);pasoE(dt);if(rT>0){rT-=dt;const k=lim(rT/.42,0,1);mR.uniforms.a.value=k*k;mR.uniforms.t.value=J.t;ray.scale.x=ray.scale.y=.10+.16*k;if(rT<=0)ray.visible=false}};
-  C.vuelan=()=>FL.filter(f=>f.e===1);C.estorba=estorba;C.aturde=aturde;C.empieza=empieza;C.brinca=brinca;C.rinde=rinde;
+  C.limpia=()=>{act=false;C.fas=0;if(J.bos){J.bos.repara();J.clima.limpia()}for(const v of [4,5])if(todos[v])todos[v].col=null;C.furiosa=null;vozT=0;for(const f of FL){f.e=0;f.m.visible=false}for(const e of ES){e.t=9;e.m.visible=false}lin.visible=ray.visible=false;if(todos[4])todos[4].o.fle.visible=false};
+  C.paso=dt=>{J.dt=dt;gap-=dt;vozT-=dt;guion(dt);pasoF(dt);pasoE(dt);if(rT>0){rT-=dt;const k=lim(rT/.42,0,1);mR.uniforms.a.value=k*k;mR.uniforms.t.value=J.t;ray.scale.x=ray.scale.y=.10+.16*k;if(rT<=0)ray.visible=false}};
+  C.tumba=tumba;C.tormenta=entraTor;C.duo=duo;C.vuelan=()=>FL.filter(f=>f.e===1);C.estorba=estorba;C.aturde=aturde;C.empieza=empieza;C.brinca=brinca;C.rinde=rinde;
   return C}

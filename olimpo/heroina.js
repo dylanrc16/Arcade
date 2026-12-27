@@ -49,7 +49,7 @@ export function crearHeroina(J){
   const va={e:'mano',v:V(),t:0,hueso:null,loc:new THREE.Matrix4(),giro:0,p0:V()};H.va=va;
 
   H.pon=(x,z,yaw)=>{H.pos.set(x,0,z);H.yaw=yaw;o.raiz.rotation.y=yaw};
-  H.reinicia=()=>{H.presa=null;H.gesto=null;H.vida=H.max;H.furia=0;H.enFuria=0;H.vivo=1;H.est='libre';H.t=0;H.inv=1;H.cola=null;H.arma=va.e='mano';H.cine=null;H.combo=0;H.impulso.set(0,0,0);H.escudo=0;H.v.set(0,0,0);H.ang=0;H.guardia=1;H.lanzada=0;H.blo=0};
+  H.reinicia=()=>{H.presa=null;H.gesto=null;H.vida=H.max;H.furia=0;H.enFuria=0;H.vivo=1;H.est='libre';H.t=0;H.inv=1;H.cola=null;H.arma=va.e='mano';H.cine=null;H.combo=0;H.impulso.set(0,0,0);H.escudo=0;H.v.set(0,0,0);H.ang=0;H.guardia=1;H.lanzada=0;H.blo=0;H.cong=0};
   H.ang=0;H.guardia=1;H.lanzada=0;
   const cambia=(e,n=.07)=>{P.gy[0]=angulo(P.gy[0]);Object.assign(prev,copia(P));H.est=e;H.t=0;H.mez=n;H.hecho=0};
   const mirarA=p=>Math.atan2(p.x-H.pos.x,p.z-H.pos.z);
@@ -92,6 +92,7 @@ export function crearHeroina(J){
     // esquivar corta cualquier golpe, salvo justo cuando el arma va cayendo
     if((H.est==='ataque'||H.est==='lanza')&&H.t<H.at.imp&&H.t>H.at.imp-.09){H.cola='esquivar';H.colaT=.3;return}
     if(H.est==='herida'&&H.t<.18){H.cola='esquivar';H.colaT=.3;return}
+    if(H.cong>0){H.cong-=.45;J.son.hielo(.4);J.fx.rocas(H.pos,5,'#a5dcf5',3,.09);J.sacude(.15);if(H.cong<=0)J.fx.chispas(H.pos,20,'#cfe9ff',5);return}
     const e=J.ent;let a;if(e.m>.2)a=Math.atan2(e.x,e.z);else a=mirarA(J.jefe.pos)+Math.PI;
     H.dir=V(Math.sin(a),0,Math.cos(a));cambia('esquiva',.05);H.inv=.38;H.cd=.52;J.son.esquiva();J.fx.polvo(H.pos,7,2,.55);
   };
@@ -104,6 +105,8 @@ export function crearHeroina(J){
   // ---- la agarran: hay que pegar rápido para soltarse
   H.agarrada=e=>{if(!H.vivo||H.cine||H.inv>0||H.est==='grito')return false;H.presa=e;H.fz=0;H.cola=null;H.escudo=0;H.impulso.set(0,0,0);cambia('preso',.10);H.yaw=e.yaw+Math.PI;J.son.dolor(0);J.rojo(.4);return true};
   H.forcejeo=()=>{if(!H.presa)return;H.fz++;J.sacude(.22);J.vibra(18);J.fx.chispas(W(0,1.25,.25),6,'#ffd9a0',4);if(H.fz%2)J.son.esfuerzo(1);if(H.fz>=5){const e=H.presa;H.suelta_();H.inv=.6;J.fx.onda(H.pos,2.6,'#ffe6a8',.35);J.fx.destello(W(0,1.2,.4),1.6,'#ffe08a',.2);J.son.carne(.6);J.sacude(.6);e.imp.set(Math.sin(H.yaw)*5,0,Math.cos(H.yaw)*5);H.furia=H.enFuria>0?H.furia:Math.min(100,H.furia+8)}};
+  // el hielo de Skadi le agarra los pies: puede cubrirse y pegar, pero no moverse; esquivar varias veces lo quiebra
+  H.congela=s=>{H.cong=s;H.lanzada=0;J.dice('Pies congelados');J.son.hielo(1);J.vibra(60)};
   H.suelta_=()=>{H.presa=null;if(H.est==='preso')cambia('libre',.15)};
   H.aprieta=d=>{H.vida-=d*J.dif.dano;H.apT=(H.apT||0)+1;J.rojo(.3);J.son.dolor(0);J.sacude(.3);J.vibra(40);if(H.vida<=0){H.presa=null;muere();return}if(H.t>2.3){const e=H.presa;H.suelta_();H.inv=0;H.recibe(6,e.pos,'rojo',7)}};
   // ---- recibir daño. tipo: 'para' se puede desviar, 'rojo' no se bloquea, 'suelo' se bloquea o esquiva
@@ -187,7 +190,7 @@ export function crearHeroina(J){
     if(H.est!=='rueda')H.ang=0;
     if(H.est!=='libre')H.lanzada=Math.max(0,H.lanzada-dt*3);
     H.impulso.multiplyScalar(Math.exp(-5.5*dt));
-    {const q=H.est==='libre'?(e.m>.1?14:10):60;H.v.x=amor(H.v.x,vx0,q,dt);H.v.z=amor(H.v.z,vz0,q,dt)}H.mov=Math.hypot(H.v.x,H.v.z);
+    {const q=(H.est==='libre'?(e.m>.1?14:10):60)*(J.resbala&&(H.est==='libre'||H.est==='esquiva'||H.est==='rueda')?H.est==='libre'?.24:.5:1);if(H.cong>0){H.cong-=dt;vx0=vz0=0;H.v.x*=.5;H.v.z*=.5;H.impulso.multiplyScalar(.6)}H.v.x=amor(H.v.x,vx0,q,dt);H.v.z=amor(H.v.z,vz0,q,dt)}H.mov=Math.hypot(H.v.x,H.v.z);
     if(!H.cine){H.pos.x+=(H.v.x+H.impulso.x)*dt;H.pos.z+=(H.v.z+H.impulso.z)*dt;J.jefe.empuja(H.pos,.42);
       J.limite(H.pos)}
     fin(dt);

@@ -115,9 +115,9 @@ export function crearEscenas(J){
   const cab2=e=>V(0,.12,.06).applyMatrix4(e.h.cabeza.matrixWorld),ante=(e,x,y,z)=>()=>{const p=cab2(e),s=Math.sin(e.yaw),c=Math.cos(e.yaw);return V(p.x+s*z+c*x,p.y+y,p.z+c*z-s*x)},de=(x,y,z)=>()=>H.pos.clone().add(V(x,y,z));
   const salta=f=>{document.getElementById('salta').hidden=false;act.salta=()=>{act=null;son.calla();H.gesto=null;H.pose=null;H.cine=null;J.barras(false);J.lema('');J.titulo('');f()}};
   // llega al bosque
-  C.bosque=()=>{const B=J.bos;H.reinicia();H.pon(B.cx(64),64,Math.PI);H.pos.x=B.cx(64);quieta();const x=B.cx(64),fin=()=>{H.gesto=null;J.lema('');J.empiezaSendero()};
+  C.bosque=()=>{const B=J.bos;H.reinicia();H.pon(B.cx(B.z0),B.z0,Math.PI);H.pos.x=B.cx(B.z0);quieta();const x=B.cx(B.z0),fin=()=>{H.gesto=null;J.lema('');J.empiezaSendero()};
     corre([[.5,()=>J.habla('n9')],[6.5,()=>{J.relampago();son.trueno()}],[9.9,()=>{J.habla('y8');H.gesto={fuerza:.35}}]],
-      [[0,()=>V(x+5,10,78),()=>V(0,3.2,20),50],[5.4,()=>V(x+1.5,5.2,74),()=>V(0,3.4,20),46],[5.41,de(2.1,1.0,-2.6),de(-.3,1.35,0),40,1],[9.6,de(1.3,1.4,-2.0),de(-.05,1.48,0),36],[9.61,cara(.34,-.02,.95),cara(0,-.02,0),32,1],[12.7,cara(.26,-.01,.84),cara(0,-.01,0),30],[12.71,()=>J.camNormal(1),()=>J.camNormal(2),58,1],[13.4,()=>J.camNormal(1),()=>J.camNormal(2),58]],13.4,fin);salta(fin)};
+      [[0,()=>V(x+5,10,B.z0+14),()=>V(B.cx(80),2.2,68),50],[5.4,()=>V(x+1.5,5.2,B.z0+10),()=>V(B.cx(80),2.6,68),46],[5.41,de(2.1,1.0,-2.6),de(-.3,1.35,0),40,1],[9.6,de(1.3,1.4,-2.0),de(-.05,1.48,0),36],[9.61,cara(.34,-.02,.95),cara(0,-.02,0),32,1],[12.7,cara(.26,-.01,.84),cara(0,-.01,0),30],[12.71,()=>J.camNormal(1),()=>J.camNormal(2),58,1],[13.4,()=>J.camNormal(1),()=>J.camNormal(2),58]],13.4,fin);salta(fin)};
   // las dos esperan en el claro
   C.cazadoras=()=>{const A=J.ahog,h=()=>A.todos[4],k=()=>A.todos[5];tomaArma();H.escudo=0;H.cola=null;H.est='libre';H.impulso.set(0,0,0);H.v.set(0,0,0);H.pon(0,10.2,Math.PI);J.bos.cierra(2);A.entraCaza();quieta();const fin=()=>{H.gesto=null;J.lema('');J.empiezaCaza()};
     corre([[.3,()=>{son.carga();J.sacude(.3)}],[2.3,()=>J.habla('r2')],[7.9,()=>J.habla('s2')],[11.0,()=>{J.habla('y10');H.gesto={fuerza:.3}}],[12.3,()=>{J.titulo('Artemisa y Skadi','Dos cazadoras y una sola presa');son.golpazo();fx.onda(h().pos,6,'#dce8ff',.8);fx.onda(k().pos,6,'#8fd8ff',.8)}]],

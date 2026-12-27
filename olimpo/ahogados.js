@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import {crearAhogado,crearEscudoViejo} from './modelos.js';
 import {crearCazadora,crearCaza} from './cazadoras.js';
+import {crearLobo,crearJauria} from './lobos.js';
 import {V,ik,pon,mira,lim,mez,suave,amor,angulo,mezcla,copia,cuadro} from './huesos.js';
 import {clip,dur} from './movs.js';
 const G0={h:[0,-.06,0],hr:[.06,-.2,0],t:[.12,.1,0],c:[0,0,0],R:[-.36,1.0,.22],a:[-.3,.75,.45],b:[0,-.45,.8],L:[.24,1.18,.36],pI:[.5,-.5,-.7],pD:[-.6,-.35,-.7],fI:[.14,0,.2,0],fD:[-.16,0,-.18,0],kI:[.22,.05,1],kD:[-.22,.05,1],yF:[.16,-.16],gy:[0],dos:[0]};
@@ -25,17 +26,20 @@ const T=V(),U=V(),vx=V(),vy=V(),vz=V(),mB=new THREE.Matrix4(),qA=new THREE.Quate
 
 export function crearAhogados(J){
   const E=J.jefe,todos=[];let foco=null,cd=2,ola=0,espera=0,act=false,turno=0;
-  const nuevo=v=>{const o=v>=4?crearCazadora(v):crearAhogado(v),e={v,o,h:o.h,pos:o.raiz.position,yaw:0,vel:V(),imp:V(),vida:1,max:1,est:'fuera',t:0,gol:0,P:copia(PIE),prev:copia(PIE),mz:.2,esc:v===5?1.12:v===4?1.02:v===3?1.2:.97+v*.025,fas:v*.3,lado:v%2?1:-1,pecho:V(),cab:V(),mano:V(),qT:0,Q:{}};
+  const nuevo=v=>{const o=v===6?crearLobo():v>=4?crearCazadora(v):crearAhogado(v),e={v,o,h:o.h,pos:o.raiz.position,yaw:0,vel:V(),imp:V(),vida:1,max:1,est:'fuera',t:0,gol:0,P:copia(PIE),prev:copia(PIE),mz:.2,esc:v===6?1.15:v===5?1.12:v===4?1.02:v===3?1.2:.97+v*.025,fas:v*.3,lado:v%2?1:-1,pecho:V(),cab:V(),mano:V(),qT:0,Q:{}};
     o.raiz.scale.setScalar(e.esc);o.raiz.visible=o.arma.visible=false;J.esc.add(o.raiz,o.arma);if(o.fle)J.esc.add(o.fle);if(v===0){e.pl=crearEscudoViejo(o.mat);e.pl.visible=false;J.esc.add(e.pl)}return e};
   // dos copias de los sencillos bastan: nunca hay más de tres a la vez
   const prepara=()=>{if(!todos.length)for(const v of [0,1,2,3])todos.push(nuevo(v))};
-  const vivo=e=>e.est!=='fuera'&&e.est!=='muerto'&&e.est!=='rendida'&&!(e.est==='sale'&&e.t<.7),vivos=()=>todos.filter(vivo);
+  const vivo=e=>e.est!=='fuera'&&e.est!=='muerto'&&e.est!=='rendida'&&!(e.est==='sale'&&e.t<.7)&&!(e.est==='entra'&&e.t<.35),vivos=()=>todos.filter(vivo);
   const H=()=>J.her,cambia=(e,n,mz=.12)=>{e.prev=copia(e.P);e.est=n;e.t=0;e.mz=mz};
   const TIROS=[];let X=null,nX=0;const lejos=V(0,1.2,0),fPos=V(0,0,6);
   const A={todos,tiros:TIROS,max:1,vida:1,atur:0,est:'dormido',listo:false,at:null,pos:fPos,cabeza:V(0,1.6,6),get ola(){return ola},get activa(){return act},prepara,vivos};
   const cen=e=>e.pecho;
   const caza=A.caza=crearCaza(J,A,{cambia,vivo,todos});
   A.prepCaza=()=>{prepara();for(const v of [4,5])if(!todos[v])todos.push(nuevo(v))};
+  A.prepLobos=()=>{A.prepCaza();while(todos.length<9)todos.push(nuevo(6))};
+  // los lobos no salen del agua: llegan corriendo entre los árboles y se turnan aparte
+  A.lobos=(z,fin)=>{A.prepLobos();const L=todos.slice(6,9);act=true;ola=1;espera=0;A.est='quieto';jau.entra(L,z);A.max=L.reduce((s,e)=>s+e.max,0);A.vida=A.max;foco=L[0];A.fin=fin};
   A.entraCaza=()=>{A.prepCaza();act=true;ola=-1;espera=0;cd=9;A.est='quieto';caza.entra();foco=todos[4]};
   // flecha de luna: a quién salta el ancla después de pegar
   A.rebote=b=>{let m=null,k=8;for(const e of vivos())if(e!==b.e){const d=e.pos.distanceTo(b.e?b.e.pos:H().pos);if(d<k){k=d;m=e}}return m&&{n:m,e:m,p:cen(m),vivo:()=>cen(m).clone(),hueso:m.h.pecho,aturde:10}};
@@ -68,24 +72,25 @@ export function crearAhogados(J){
   A.ola_=(p,r,d)=>{for(const e of vivos())if(Math.hypot(e.pos.x-p.x,e.pos.z-p.z)<r)hiere(e,d,cen(e).clone(),{peso:.8},1)};
   A.quema=(s,p)=>{for(const e of vivos())if(Math.hypot(e.pos.x-p.x,e.pos.z-p.z)<1.5)e.qT=Math.min(5,e.qT+s)};
   A.golpeado=()=>null;
-  A.empuja=(p,r)=>{for(const e of vivos()){const dx=p.x-e.pos.x,dz=p.z-e.pos.z,d=Math.hypot(dx,dz)||.01,m=.36*e.esc+r-d;if(m>0){p.x+=dx/d*m*.7;p.z+=dz/d*m*.7;e.pos.x-=dx/d*m*.3;e.pos.z-=dz/d*m*.3}}fuera(p,r)};
+  A.empuja=(p,r)=>{for(const e of vivos()){const dx=p.x-e.pos.x,dz=p.z-e.pos.z,d=Math.hypot(dx,dz)||.01,m=(e.v===6?.62:.36)*e.esc+r-d;if(m>0){p.x+=dx/d*m*.7;p.z+=dz/d*m*.7;e.pos.x-=dx/d*m*.3;e.pos.z-=dz/d*m*.3}}fuera(p,r)};
 
   function hiere(e,d,p,o,eco){
-    if(e.v>=4)return caza.hiere(e,d,p,o,eco);if(!vivo(e)||e.est==='remate')return;const pe=o.peso||0,fu=pe||o.lanza;
+    if(e.v===4||e.v===5)return caza.hiere(e,d,p,o,eco);if(!vivo(e)||e.est==='remate')return;const pe=o.peso||0,fu=pe||o.lanza;
     if(e.esco>0&&e.est!=='aturdido'&&e.est!=='agarrado'){const a=Math.atan2(H().pos.x-e.pos.x,H().pos.z-e.pos.z);if(Math.abs(angulo(a-e.yaw))<1.25){
       e.esco-=H().enFuria>0||pe?4:o.lanza?2:1;const q=e.pl.position;T.set(e.pos.x-H().pos.x,0,e.pos.z-H().pos.z).normalize();e.imp.copy(T).multiplyScalar(pe?6:2.6);J.fx.chispas(q,16,'#ffcf8a',6);J.fx.rocas(q,3,'#6b5a42',3.5,.07);J.fx.destello(q,1.1,'#ffe2b0',.14,Math.random()*3);J.son.escudo();J.sacude(.25);J.pausa_golpe(.05);J.vibra(20);e.gol=.3;
       if(e.esco<=0){e.pl.visible=false;J.fx.rocas(q,18,'#6b5a42',6,.12);J.fx.polvo(q,8,3,.6,'#b9a98c',.45);J.son.rompe();J.sacude(.6);J.lento(.3,.3);J.dice('Escudo roto');cambia(e,'aturdido',.08)}else J.escudoVisto&&J.escudoVisto();return}}
     if(e.est==='aturdido')d*=1.6;e.vida-=d;e.gol=fu?.9:.6;
     J.fx.chispas(p,pe?26:13,'#9ff0e6',pe?8:5.5);J.fx.chispas(p,6,'#ffd9a0',5);J.fx.polvo(p,pe?6:3,2,.5,'#9cc4c4',.35);J.fx.destello(p,pe?1.3:.8,'#d8fff6',.14,Math.random()*3);
-    if(!eco){J.son.carne(pe);J.sacude(pe?.5:.2);J.pausa_golpe(pe?.10:.05);J.vibra(pe?35:14)}if(Math.random()<.6)J.son.ahogado(.7,e.v===3);
+    if(!eco){J.son.carne(pe);J.sacude(pe?.5:.2);J.pausa_golpe(pe?.10:.05);J.vibra(pe?35:14)}if(e.v===6){J.son.lobo(2);J.fx.rocas(p,5,'#bfe6f5',4,.08)}else if(Math.random()<.6)J.son.ahogado(.7,e.v===3);
     T.set(e.pos.x-H().pos.x,0,e.pos.z-H().pos.z).normalize();e.imp.copy(T).multiplyScalar((pe?8.5:o.lanza?6:3.4)*(e.v===3?.45:1));
     if(e.vida<=0){if(e.est==='agarrado')H().suelta_();return muere(e,pe)}if(e.est==='agarrado')return;
     // el contramaestre aguanta los golpes sencillos sin soltar el suyo
     if(!fu&&e.est!=='aturdido'&&(e.v===3&&e.est!=='quieto'||e.est==='ataque'&&e.avi&&!e.dado))return;
     if(e.est!=='aturdido'||pe)cambia(e,'herido',.05);e.b=Math.random()<.5;e.lar=pe?.75:.42}
-  function muere(e,pe){e.vida=0;cambia(e,'muerto',.08);e.hecho=0;J.son.ahogado(1.1,e.v===3);J.fx.onda(e.pos,2.2,'#8fe6dc',.4);H().furia=H().enFuria>0?H().furia:Math.min(100,H().furia+9);
-    if(H().va.hueso===e.h.pecho&&H().va.e==='clava')H().llamar();if(!vivos().length&&!todos.some(q=>q.est==='sale')){J.lento(.25,.7);J.sacude(.6)}}
+  function muere(e,pe){e.vida=0;cambia(e,'muerto',.08);e.hecho=0;if(e.v!==6)J.son.ahogado(1.1,e.v===3);J.fx.onda(e.pos,2.2,'#8fe6dc',.4);H().furia=H().enFuria>0?H().furia:Math.min(100,H().furia+9);
+    if(H().va.hueso===e.h.pecho&&H().va.e==='clava')H().llamar();if(!vivos().length&&!todos.some(q=>q.est==='sale'||q.est==='entra')){J.lento(.25,.7);J.sacude(.6)}}
 
+  const jau=crearJauria(J,todos,{cambia,vivo,muere});
   function mente(e,dt,ataca){if(e.v>=4)return caza.mente(e,dt);
     const h=H().pos,dx=h.x-e.pos.x,dz=h.z-e.pos.z,d=Math.hypot(dx,dz)||.01,a=Math.atan2(dx,dz);let sx=0,sz=0;const v=J.dif.vel;
     if(e.est==='sale'){if(e.t>=0&&!e.hecho){e.hecho=1;J.fx.onda(e.pos,1.9,'#8fe6dc',.7);J.fx.grieta(e.pos,1.2,.1);J.fx.polvo(e.pos,10,2.6,1.2,'#a9cfd0',.5);J.fx.chispas(e.pos,22,'#a8f0ea',5);J.son.hielo(.35);J.son.ahogado(.9,e.v===3)}if(e.t>1.25)cambia(e,'quieto',.45)}
@@ -131,7 +136,7 @@ export function crearAhogados(J){
     w.updateMatrixWorld()}}
 
   // ---- remates con el ancla: patada y clavada, gancho por la espalda, o los tres golpes del contramaestre
-  const listoX=e=>e.est==='aturdido'&&e.t>.12&&(e.v!==3||e.vida<e.max*.4);
+  const listoX=e=>e.v!==6&&e.est==='aturdido'&&e.t>.12&&(e.v!==3||e.vida<e.max*.4);
   A.rematable=p=>{if(X||H().arma!=='mano')return null;let m=null,b=2.7;for(const e of vivos())if(listoX(e)){const d=Math.hypot(e.pos.x-p.x,e.pos.z-p.z);if(d<b){b=d;m=e}}return m};
   const CLV0=[[0,4],[.10,9],[.26,17],[.33,19.5],[.42,23.4],[.62,25],[1.2,30]];
   A.ejecuta=e=>{const h=H(),dir=V(e.pos.x-h.pos.x,0,e.pos.z-h.pos.z).normalize(),tipo=e.v===3||e.v===5?2:nX++%2;h.yaw=Math.atan2(dir.x,dir.z);foco=e;
@@ -206,8 +211,8 @@ export function crearAhogados(J){
     // sólo ataca uno a la vez (dos en Ragnarök): los demás rodean
     const L=vivos().filter(e=>e.est!=='sale'&&e.v<4),n=L.filter(e=>e.est==='ataque').length,tope=J.dif.pausa<.8?2:1;let el=null;
     if(cd<=0&&n<tope&&H().vivo&&!J.quieto&&!X&&!H().presa){let b=99;for(const e of L)if(e.est==='quieto'){if(e.fuera)continue;const d=e.pos.distanceTo(H().pos)-(e===A.ul?-1.6:0)-(e.v===3?1.2:e.v===2?3.4:0);if(d<b){b=d;el=e}}if(el)A.ul=el}
-    let vi=0;for(const e of todos)if(e.est!=='fuera'){e.t+=dt;mente(e,dt,e===el);if(e.est==='fuera')continue;pose(e,dt);aplica(e,dt);vi+=Math.max(0,e.vida)}
-    vuela(dt);A.vida=vi;A.est=vivos().length?'quieto':'dormido';
-    if(act&&ola>=0&&!J.quieto&&!vivos().length&&!todos.some(e=>e.est==='sale')){espera+=dt;if(espera>1.5){if(A.fin){const f=A.fin;A.fin=null;act=false;f()}else if(ola<OLAS.length-1)A.sale(ola+1);else{act=false;J.limpio&&J.limpio()}}}};
+    let vi=0;for(const e of todos)if(e.est!=='fuera'){e.t+=dt;if(e.v===6){jau.mente(e,dt);if(e.est!=='fuera'){jau.cuerpo(e,dt);vi+=Math.max(0,e.vida)}continue}mente(e,dt,e===el);if(e.est==='fuera')continue;pose(e,dt);aplica(e,dt);vi+=Math.max(0,e.vida)}
+    jau.turno(dt);vuela(dt);A.vida=vi;A.est=vivos().length?'quieto':'dormido';
+    if(act&&ola>=0&&!J.quieto&&!vivos().length&&!todos.some(e=>e.est==='sale'||e.est==='entra')){espera+=dt;if(espera>1.5){if(A.fin){const f=A.fin;A.fin=null;act=false;f()}else if(ola<OLAS.length-1)A.sale(ola+1);else{act=false;J.limpio&&J.limpio()}}}};
   return A;
 }

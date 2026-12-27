@@ -6,6 +6,7 @@ import {crearDestrozos} from './fx2.js';
 import {crearMundo,crearAnfora,cargaCielo,RADIO} from './mundo.js';
 import {crearEfectos} from './efectos.js';
 import {crearHeroina} from './heroina.js';
+import {crearClima} from './clima.js';
 import {crearBosque} from './mundo2.js';
 import {crearJefe} from './jefe.js';
 import {crearAhogados} from './ahogados.js';
@@ -42,9 +43,11 @@ const E=J.jefe,H=J.her,fx=J.fx,A=J.ahog=crearAhogados(J);const VIDA=4800;E.max=E
 const gA=crearAnfora(),mA=material({esc:1.6,refl:.8,cerca:1}),anf=[70,128,232,290,20].map((a,i)=>{const m=new THREE.Mesh(gA,mA);m.castShadow=true;m.position.set(Math.sin(a*.01745)*13.6,0,Math.cos(a*.01745)*13.6);m.rotation.y=i;esc.add(m);return {m,ok:1}});
 // ---------- capítulo 2: el bosque se arma la primera vez que se entra
 const ANF1=anf.map(a=>a.m.position.clone()),ANF2=[[-3.3,56],[3.4,33],[-11.5,6.5],[11.8,5.5],[1.5,-12.6]];
-const bosque=on=>{if(on&&!bos)bos=J.bos=crearBosque(J,mundo,bajo);J.cap=on?2:1;if(bos){bos.cierra(0);bos.g.visible=on}mundo.g1.visible=!on;E.o.raiz.visible=!on;mundo.fuegos(on?bos.br:null);esc.fog.density=on?.0125:.0085;esc.fog.color.set(on?'#1c2634':'#18202b');J.limite=on?bos.limite:circulo;
+const bosque=on=>{if(on&&!bos){bos=J.bos=crearBosque(J,mundo,bajo);J.clima=crearClima(J,mundo,bajo,bos.br)}J.cap=on?2:1;if(bos){bos.cierra(0);bos.g.visible=on;J.clima.limpia()}mundo.g1.visible=!on;E.o.raiz.visible=!on;mundo.fuegos(on?bos.br:null);esc.fog.density=on?.0125:.0085;esc.fog.color.set(on?'#1c2634':'#18202b');J.limite=on?bos.limite:circulo;
   anf.forEach((a,i)=>{if(on)a.m.position.set(ANF2[i][0]+(i<2?bos.cx(ANF2[i][1]):0),0,ANF2[i][1]);else a.m.position.copy(ANF1[i])});if(on)E.ubica(0,-500,0);mundo.sol.position.set(-11,17,9);mundo.sol.target.position.set(0,0,0)};
-J.anforas=(p,r)=>{let k=0;for(const a of anf)if(a.ok&&Math.hypot(a.m.position.x-p.x,a.m.position.z-p.z)<r+.3){k=1;a.ok=0;a.m.visible=false;const q=a.m.position.clone().setY(.6);fx.rocas(q,14,'#a5502a',4,.12);fx.chispas(q,16,'#7dffb0',4);for(let i=0;i<20;i++)fx.iman(q.clone().add(V(entre(-.4,.4),entre(-.3,.4),entre(-.4,.4))),()=>H.mano,'#7dffb0');J.son.anfora();H.vida=Math.min(H.max,H.vida+38);J.dice('Hidromiel: recuperas vida')}return k};
+J.anforas=(p,r)=>{let k=0;if(J.cap===2&&J.clima.enciende(p,r)){k=1;const n=J.clima.prendidos;if(n<3)J.dice('Fuego encendido: '+n+' de 3')}
+  if(J.cap===2&&Z.furiosa)for(const c of bos.cols)if(c.viva&&Math.hypot(c.x-p.x,c.z-p.z)<1.02+r*.6){Z.tumba(c,H.at&&H.at.peso?2:1);k=1;break}
+  for(const a of anf)if(a.ok&&Math.hypot(a.m.position.x-p.x,a.m.position.z-p.z)<r+.3){k=1;a.ok=0;a.m.visible=false;const q=a.m.position.clone().setY(.6);fx.rocas(q,14,'#a5502a',4,.12);fx.chispas(q,16,'#7dffb0',4);for(let i=0;i<20;i++)fx.iman(q.clone().add(V(entre(-.4,.4),entre(-.3,.4),entre(-.4,.4))),()=>H.mano,'#7dffb0');J.son.anfora();H.vida=Math.min(H.max,H.vida+38);J.dice('Hidromiel: recuperas vida')}return k};
 // ojos en la grieta
 const mOj=enLineal(new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending,uniforms:{a:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float a;varying vec2 u;void main(){float g=abs(u.y)-(1.-u.x*u.x)*.42*a;float f=smoothstep(.05,-.05,g);float h=exp(-max(g,0.)*5.)*(1.-smoothstep(.6,1.,length(u)));float p=smoothstep(.13,.08,abs(u.x))*f;gl_FragColor=vec4((vec3(.55,.85,1.)*(f*1.3+h*.55)-p*vec3(.9,.8,.6))*min(1.,a*2.),1.);}'}),4);
 const ojos=[-1,1].map(s=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(44,30),mOj);m.position.set(-8+s*27,86,-180);m.rotation.z=s*.16;m.rotation.x=.4;m.visible=false;esc.add(m);return m});let ojT=0;
@@ -57,11 +60,12 @@ let pat=0,patL=0;J.patada=(f,l)=>{pat=f*(calmo?.3:1);patL=l};
 J.pausa_golpe=s=>pausaG=Math.max(pausaG,s);J.lento=(v,s)=>{lentoV=v;lentoT=s};J.sacude=v=>sac=Math.min(1.6,Math.max(sac,v*(calmo?.35:1)));
 J.vibra=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};J.tras=(s,f)=>colaT.push([s,f]);
 let tD;J.dice=s=>{const e=$('dice');e.textContent=s;e.className='';void e.offsetWidth;e.className='on';clearTimeout(tD);tD=setTimeout(()=>e.className='',1700)};
-let tT;J.titulo=(a,b='')=>{$('nomA').textContent=a;$('nomB').textContent=b;$('nombre').className=a?'on':'';clearTimeout(tT);if(a)tT=setTimeout(()=>$('nombre').className='',2900)};
+let tT;J.titulo=(a,b='')=>{$('nomA').textContent=a;$('nomB').textContent=b;$('nombre').className=a?'on':'';if(a)$('consejo').className='';clearTimeout(tT);if(a)tT=setTimeout(()=>$('nombre').className='',2900)};
 J.lema=s=>{clearTimeout(tL);const e=$('lema');if(s){e.textContent=s;e.className='on'}else e.className=''};
 // frases con voz y subtítulo. Devuelve los segundos que dura, o 0 si no hay sonido
 const FRASE={n1:'Cuando el Ragnarök rompió el muro entre los mundos, el Olimpo cayó sobre Midgard.',n2:'Los dioses de los dos lados reclaman lo que queda. Yrsa no le reza a ninguno.',n3:'Veintitrés remaban con ella. El mar se los tragó a todos, y le dejó el ancla.',n4:'Los ahogados no descansan. Nadie los deja.',n5:'Con la sangre del coloso, el ancla aprendió a arder.',n6:'Arriba, alguien más lo vio caer.',n7:'',n8:'',
  y1:'Yrsa: Ahogados. No son ustedes los que busco.',y2:'Yrsa: ¿Tú eres el guardián? Estorbas.',y3:'Yrsa: ¡Vamos... jala!',y4:'Yrsa: Se acabó el invierno.',y5:'Yrsa: Hasta los dioses sangran.',y6:'Yrsa: Veintitrés. Voy por ustedes.',y7:'Yrsa: ¡No le rezo a nadie!',
+ r7:'Artemisa: ¡Skadi, apágale la luz!',r8:'Artemisa: ¡Ahora! ¡Mientras no se mueve!',s6:'Skadi: Que cierre el invierno.',s7:'Skadi: ¡Sube, niña! ¡Desde arriba!',y13:'Yrsa: Este remo era de los nuestros. Te llevo conmigo, hermano.',y14:'Yrsa: Lobos. Por lo menos ustedes no hablan.',
  n9:'El rastro terminaba en un bosque de dos mundos. Cipreses de Grecia, pinos del norte, y ninguno la quería ahí.',n10:'Una flecha de luna se fundió con el ancla. Desde esa noche, el hierro también sabe cazar.',y8:'Yrsa: Dos ojos en el cielo. Pues que me vean.',y9:'Yrsa: Más ahogados. Ninguno es mío.',y10:'Yrsa: ¿Ya terminaron?',y11:'Yrsa: ¿Quién las mandó?',y12:'Yrsa: Entonces díganle que voy.',
  r1:'Artemisa: La vi primero, gigante. ¡Esa presa es mía!',r2:'Artemisa: Qué honor para ti, mortal. Te va a matar la mejor arquera que ha existido.',r3:'Artemisa: ¡Quítate de mi tiro!',r4:'Artemisa: ¡Skadi! ¡Levántate! No. Entonces lo termino yo.',r5:'Artemisa: Nadie se nos había escapado. Nadie.',r6:'Artemisa: Corres bonito. Otra vez.',
  s1:'Skadi: Tú ves. Yo cazo.',s2:'Skadi: Habla menos. Se te escapan las presas.',s3:'Skadi: ¡Mira a dónde apuntas, niña!',s4:'Skadi: Al fin. Ahora la cacería es mía.',s5:'Skadi: Nos pagaron por ti. Nunca le vimos la cara. Solo la sombra de dos cuervos.',
@@ -74,7 +78,8 @@ let tor=7;const tormenta=dt=>{if((tor-=dt)>0)return;tor=[20,17,13,9][desde]*(.7+
 let relT=0;J.relampago=()=>{relT=1};
 // consejos: cada uno sale una vez por partida nueva
 const visto=new Set();const TEC=()=>tactil||tocado;let tocado=false,mando=false;
-const consejo=(k,a,b,s=4.2)=>{if(visto.has(k))return;visto.add(k);const e=$('consejo');e.textContent=TEC()?a:b;e.className='on';clearTimeout(consejo.t);consejo.t=setTimeout(()=>e.className='',s*1000)};
+const consejo=(k,a,b,s=4.2)=>{if(visto.has(k))return;if($('nombre').className){clearTimeout(consejo.e);consejo.e=setTimeout(()=>est==='juego'&&!C.activa&&consejo(k,a,b,s),500);return} // no se encima con un título
+  visto.add(k);const e=$('consejo');e.textContent=TEC()?a:b;e.className='on';clearTimeout(consejo.t);consejo.t=setTimeout(()=>e.className='',s*1000)};
 J.ayuda=rojo=>{if(rojo)consejo('rojo','Destello rojo: no se puede bloquear. Esquiva.','Destello rojo: no se puede bloquear. Esquiva con Espacio.');else consejo('oro','Destello dorado: cubre justo antes del golpe para desviarlo.','Destello dorado: cubre con L justo antes del golpe para desviarlo.')};
 
 // ---------- estados de la partida
@@ -83,31 +88,41 @@ const C=crearEscenas(J);J.cine=C;
 const pon=e=>{est=e;document.body.dataset.e=e};
 function limpia(){colaT.length=0;for(const p of J.piezas)esc.remove(p);J.piezas.length=0;for(const a of anf){a.ok=1;a.m.visible=true}J.ojos(0);A.limpia();J.des.limpia();mundo.repara();J.son.calla();E.apaga=0;E.brillo=1;fx.limpia();lentoT=pausaG=0;J.titulo('');J.lema('');$('remate').hidden=true;H.pose=null;H.mira=null}
 // de 0 a 3: 0 son los ahogados, 1 a 3 las fases de Talos
-const arranca=()=>{J.son.abre();limpia();muertes=0;reloj=0;visto.clear();dicho=0;J.pod={...G.pod};pinRunas();$('elN').textContent='Guerreros ahogados'};let dicho=0;
+const arranca=caza=>{J.son.abre();J.son.tema(caza===1?'caz':'mus');limpia();H.max=100+(G.rec?15:0);muertes=0;reloj=0;visto.clear();dicho=0;J.pod={...G.pod};pinRunas();$('elN').textContent='Guerreros ahogados'};let dicho=0;
 function nueva(){if(J.cap===2)bosque(false);arranca();desde=0;J.jefe=A;A.prepara();document.body.dataset.f='a';pon('juego');J.quieto=true;J.son.nivel('calma');C.llegada(!!G.paso)}
 J.empiezaAhogados=()=>{J.quieto=false;A.sigue();J.son.nivel(1);pon('juego');consejo('mueve','Muévete con el lado izquierdo de la pantalla. Golpe pega; el cuarto seguido es el más fuerte.','Muévete con WASD. J o clic pega; el cuarto seguido es el más fuerte.',6);J.tras(9,()=>A.activa&&consejo('lanza','Ancla: lánzala desde lejos y llámala de vuelta.','K o clic derecho lanza el ancla. Otra vez, y regresa a tu mano.',5))};
 // al limpiar la orilla, el ancla gana una runa y despierta Talos
 J.limpio=()=>{H.cubrir(0);J.son.nivel('calma');G.paso=1;guarda();J.tras(.6,()=>eligeRuna(()=>{J.jefe=E;aTalos()}))};
 const aTalos=()=>{A.limpia();H.vida=H.max;for(const a of anf){a.ok=1;a.m.visible=true}J.jefe=E;desde=1;document.body.dataset.f='t';$('elN').textContent='Talos';pon('juego');J.quieto=true;J.son.nivel('calma');J.son.duerme(0);camI=0;C.intro()};
 function directo(){if(J.cap===2)bosque(false);arranca();H.reinicia();J.jefe=E;E.ubica(...C.sitio,0);E.est='dormido';eligeRuna(aTalos)}
-// ---------- capítulo 2. etapa: 0 sendero, 1 emboscada, 2 pórtico, 3 las cazadoras
+// ---------- capítulo 2. etapa: -3 puente de hielo, -2 el desvío, -1 lobos, 0 sendero, 1 emboscada, 2 pórtico, 3 las cazadoras
 let etapa=0,lluT=0,evT=0;const Z=A.caza,sinBarra=()=>document.body.dataset.f='n';
-function cap2(directoA=0){arranca();desde=0;J.jefe=A;bosque(true);A.prepCaza();sinBarra();pon('juego');J.quieto=true;J.son.nivel('calma');J.son.duerme(0);camI=0;if(directoA){etapa=3;H.reinicia();C.cazadoras()}else{etapa=0;C.bosque()}}
-J.empiezaSendero=()=>{J.quieto=false;etapa=0;evT=0;lluT=1.2;camI=0;pon('juego');J.son.nivel('calma');consejo('sen','Sigue el sendero hacia la grieta.','Sigue el sendero hacia la grieta.',5)};
+function cap2(directoA=0){arranca(1);desde=0;J.jefe=A;bosque(true);A.prepLobos();bos.cruz=0;bos.pte.repara();bos.remo.repara();sinBarra();pon('juego');J.quieto=true;J.son.nivel('calma');J.son.duerme(0);camI=0;if(directoA){etapa=3;H.reinicia();C.cazadoras()}else{etapa=-3;C.bosque()}}
+J.empiezaSendero=()=>{J.quieto=false;etapa=-3;evT=0;lluT=1.2;camI=0;pon('juego');J.son.nivel('calma');consejo('sen','Sigue el sendero hacia la grieta.','Sigue el sendero hacia la grieta.',5)};
 J.empiezaCaza=()=>{J.quieto=false;etapa=3;G.caza=1;guarda();document.body.dataset.f='c';J.son.nivel(2);J.son.golpazo();pon('juego');Z.pelea();camI=0;consejo('dos','Son dos a la vez. Artemisa pega de lejos, Skadi de cerca.','Son dos a la vez. Artemisa pega de lejos, Skadi de cerca.',5);J.tras(7,()=>consejo('dev','Cubre justo antes de que llegue la flecha y se la devuelves.','Cubre con L justo antes de que llegue la flecha y se la devuelves.',5))};
+const CON2={fuego:['La niebla las esconde. Pega junto a tres braseros para encenderlos.',7],cepo:['Con los pies congelados puedes cubrirte. Esquiva varias veces para quebrar el hielo.',5],aire:['Artemisa está en el aire: lánzale el ancla para derribarla.',4],hielo:['El piso resbala. Si Skadi embiste y te quitas, puede chocar contra una columna.',6],columna:['Rompe la columna a golpes para tumbar a Artemisa, o lánzale el ancla.',6]};J.consejo2=k=>consejo(k,CON2[k][0],CON2[k][0],CON2[k][1]);
 J.consejoLuna=()=>consejo('luna','Línea roja: sal de ahí o ponte detrás de una columna. Si la otra cazadora queda en medio, le pega a ella.','Línea roja: sal de ahí o ponte detrás de una columna. Si la otra cazadora queda en medio, le pega a ella.',6.5);
+const BZ0=95.9,BZ1=84.1;
+// pisó donde ya no había hielo: cae al barranco y vuelve al borde con menos vida
+const caer=()=>{let t=0,vy=1;H.cubrir(0);H.v.set(0,0,0);H.impulso.set(0,0,0);H.arma=H.va.e='mano';H.est='libre';H.gesto={fuerza:1,abre:1};const q=H.poses.B;H.actua({...q,h:[0,-.05,0],t:[-.25,0,0],c:[-.35,0,0],R:[-.62,1.75,.10],L:[.62,1.80,.05],a:[-.4,.8,.2],pI:[.8,-.3,-.4],pD:[-.8,-.3,-.4],fI:[.22,.10,.22,-.4],fD:[-.24,.22,-.18,.5]},.16);J.son.dolor(1);J.son.zum(1);
+  H.cine=dt=>{t+=dt;vy-=17*dt;H.pos.y+=vy*dt;H.inv=.5;if(t<1.0)return;H.cine=H.pose=H.gesto=null;H.est='libre';H.inv=1.4;bos.pte.repara();H.pon(bos.cx(98.2),98.2,Math.PI);camI=0;camYaw=Math.PI;H.vida=Math.max(1,H.vida-15*J.dif.dano);J.rojo(.6);J.son.herida();J.vibra(80);J.dice('El frío te devuelve al borde')}};
+const recuerda=()=>{bos.remo.toma();J.habla('y13');const n=!G.rec;G.rec=1;guarda();H.max=115;H.vida=H.max;J.titulo('El remo perdido',n?'Tu vida máxima sube para siempre':'Recuperas toda la vida')};
+const lobos=()=>{etapa=-1;bos.cierra(3);document.body.dataset.f='a';$('elN').textContent='Lobos de escarcha';J.son.nivel(1);J.son.lobo(3);A.lobos(H.pos.z-5,()=>{etapa=0;lluT=1.4;bos.cierra(0);sinBarra();J.son.nivel('calma');H.vida=Math.min(H.max,H.vida+20);J.dice('El paso se abre')});J.tras(1.3,()=>J.habla('y14'));J.tras(4.5,()=>consejo('lob','Saltan de a uno. Cúbrete justo cuando brillan y quedan tirados.','Saltan de a uno. Cubre con L justo cuando brillan y quedan tirados.',5))};
 const emboscada=()=>{etapa=1;bos.cierra(1);document.body.dataset.f='a';$('elN').textContent='Guerreros ahogados';J.son.nivel(1);A.empieza(1,[1,0,2],()=>{etapa=2;lluT=.6;bos.cierra(0);sinBarra();J.son.nivel('calma');H.vida=Math.min(H.max,H.vida+25);J.dice('El paso se abre')});J.tras(.7,()=>J.habla('y9'))};
 // flechas que caen por donde va a pasar
 const acecho=(dt,cada)=>{if((lluT-=dt)>0)return;lluT=cada*J.dif.pausa;const n=3;J.son.lanza();for(let i=0;i<n;i++){const p=V(H.pos.x+H.v.x*(.95+i*.15)+(i?entre(-1.9,1.9):0),0,H.pos.z+H.v.z*(.95+i*.18)+(i?entre(-1.6,.8):0));J.limite(p,.3);Z.lluvia(p,1.0+i*.16,12)}consejo('cae','Flechas del cielo: sal de los círculos.','Flechas del cielo: sal de los círculos.')};
 const pasoCap2=dt=>{if(J.quieto||C.activa||!H.vivo)return;const z=H.pos.z;
-  if(etapa===0){if(z<60&&!evT){evT=1;J.habla('r1');J.tras(3.6,()=>J.habla('s1'))}if(z<58&&z>47)acecho(dt,1.35);if(z<42.5)emboscada()}
+  if(etapa===-3){if(z<BZ0&&z>BZ1&&!H.cine&&H.est!=='esquiva'&&H.est!=='rueda'&&!bos.pte.pisa(H.pos))caer();else if(z<99.5)consejo('pte','El hielo aguanta poco. No te detengas.','El hielo aguanta poco. No te detengas.',4);if(z<BZ1-.9){etapa=-2;bos.cruz=1;bos.pte.derrumba();J.sacude(.6);J.dice('Ya no hay regreso')}}
+  else if(etapa<0&&bos.remo.on&&Math.hypot(H.pos.x-bos.remo.x,H.pos.z-bos.remo.z)<1.9)recuerda();
+  if(etapa===-2){if(z<79)consejo('remo','Algo brilla entre los árboles.','Algo brilla entre los árboles.',4);if(z<64.5)lobos()}
+  else if(etapa===0){if(z<56&&!evT){evT=1;J.habla('r1');J.tras(3.6,()=>J.habla('s1'))}if(z<54&&z>46)acecho(dt,1.25);if(z<42.5)emboscada()}
   else if(etapa===2){if(z<26&&z>13)acecho(dt,1.1);if(z<11.8){etapa=3;J.quieto=true;H.vida=H.max;H.cubrir(0);C.cazadoras()}}};
 J.ganaCaza=()=>{sinBarra();J.son.nivel('cine');C.finCaza()};
 J.ganaBosque=()=>{G.pod.luna=J.pod.luna=1;G.cap2=(G.cap2||0)+1;const M=G.mejor2||(G.mejor2={}),m=M[G.dif],nuevo=!m||reloj<m;if(nuevo)M[G.dif]=Math.round(reloj*10)/10;guarda();$('fT').textContent=reloJ(reloj);$('fM').textContent=reloJ(M[G.dif])+(nuevo&&m?' (nuevo)':'');$('fC').textContent=muertes;$('fD').textContent=J.dif.n;
   $('fH').textContent='Las cazadoras cayeron';$('fX').textContent='Artemisa y Skadi se rindieron. Alguien les pagó para cazarte, y mandó a dos cuervos a mirar.';$('fP').textContent='Flecha de luna: el ancla lanzada salta a otro enemigo cercano. Se queda contigo en todas las peleas.';$('sig2').hidden=true;$('otra').hidden=false;$('otraB').hidden=true;J.son.nivel(0);pinRunas();pon('fin')};
 function reintenta2(){J.son.abre();limpia();H.reinicia();J.jefe=A;camI=0;camYaw=Math.PI;pon('juego');J.quieto=false;anf.forEach(a=>{a.ok=1;a.m.visible=true});
   if(etapa===3){H.pon(0,10.2,Math.PI);bos.cierra(2);A.entraCaza();J.empiezaCaza();return}
-  bos.cierra(0);sinBarra();const z=[62,44,26.5][etapa];H.pon(bos.cx(z),z,Math.PI);J.son.nivel('calma');lluT=1.5;if(etapa===1)etapa=0}
+  bos.cierra(0);sinBarra();if(etapa===-1)etapa=-2;const z={'-3':104,'-2':etapa<0&&bos.cruz?73:104,0:55.5,1:44,2:26.5}[etapa];if(etapa===-3){bos.cruz=0;bos.pte.repara()}H.pon(bos.cx(z),z,Math.PI);J.son.nivel('calma');lluT=1.5;if(etapa===1)etapa=0}
 const eligeRuna=f=>elige('Una runa para el ancla','El mar soltó a sus muertos. Algo de ellos se queda en el hierro. Elige una; dura hasta que caiga Talos.',[['marea','Marea','El cuarto golpe seguido suelta una ola que pega a todo lo que te rodea.'],['hilo','Hilo del destino','El ancla regresa sola y corta fuerte en el camino de vuelta.']],k=>{J.pod[k]=1;f()});
 // panel para escoger entre dos poderes
 let elOp=null;function elige(t,x,op,f){H.cubrir(0);J.son.calla();pon('elige');$('eT').textContent=t;$('eX').textContent=x;elOp=op.map(([k,n,d],i)=>{const b=$('eB'+i);b.hidden=false;b.innerHTML='<b></b><span></span>';b.firstChild.textContent=n;b.lastChild.textContent=d;const hz=()=>{if(est!=='elige'||performance.now()-tE<450)return;elOp=null;ult=0;J.son.desvio();f(k);pinRunas()};b.onclick=hz;return hz});for(let i=op.length;i<2;i++)$('eB'+i).hidden=true;const tE=performance.now()}
@@ -162,13 +177,14 @@ function lee(){let x=(tec.r||0)-(tec.l||0)+jo.dx,y=(tec.d||0)-(tec.u||0)+jo.dy;
 
 // ---------- cámara
 let camYaw=Math.PI,camI=0;const cp=V(),cl=V(),np=V(),nl=V(),tmp=V();
+let altC=0;
 function normal(dt){
   const q0=J.jefe,ho=q0===A,dx=q0.pos.x-H.pos.x,dz=q0.pos.z-H.pos.z,d=Math.hypot(dx,dz);if(gi.id===null)gira=amor(gira,0,1.6,dt);
   const a=Math.atan2(dx,dz)+gira;if(d>1.0)camYaw+=angulo(a-camYaw)*(1-Math.exp(-(ho?(d<2?1.6:3.2):d<3?3:7)*dt));
   const ver=cam.aspect<1,D=(ho?3.9:mez(5.6,4.8,lim((d-3)/6,0,1)))*(ver?1.25:1)*(1+.10*(H.lanzada||0)),al=mez(1.66,1.86,lim((d-3)/6,0,1)),S=Math.sin(camYaw),K=Math.cos(camYaw),hom=ver?.35:ho?1.12:.98;
   np.set(H.pos.x-S*D-K*hom,al,H.pos.z-K*D+S*hom);if(J.cap===2)np.y=Math.max(np.y,bos.alt(np.x,np.z)+.75);else{const R=Math.hypot(np.x,np.z);if(R>19)np.y+=(R-19)*.18}
   nl.set(H.pos.x+S*5,ho?1.30:mez(2.65,2.3,lim((d-3)/5,0,1)),H.pos.z+K*5);
-  if(ho){np.y=1.82;const x=np.x-E.pos.x,z=np.z-E.pos.z,r=Math.hypot(x,z)||.01;if(r<5){np.x+=x/r*(5-r);np.z+=z/r*(5-r);np.y+=(5-r)*.2}}
+  if(ho){np.y=J.cap===2?Math.max(1.82,bos.alt(np.x,np.z)+.85):1.82;const pe=J.cap===2&&etapa===3&&Z.furiosa&&Z.furiosa.v===4?Z.furiosa.alto||0:0;altC=amor(altC,pe,3,dt);nl.y+=altC*.36*lim(9/Math.max(d,4),0,1.6);np.y-=altC*.10;const x=np.x-E.pos.x,z=np.z-E.pos.z,r=Math.hypot(x,z)||.01;if(r<5){np.x+=x/r*(5-r);np.z+=z/r*(5-r);np.y+=(5-r)*.2}}
 }
 J.camNormal=q=>{normal(0);return q===1?np.clone():nl.clone()};
 function camara(dt){
@@ -202,7 +218,7 @@ function marcador(dt){pinS('v',H.vida/H.max);pinS('f',H.furia/100);if(etapa===3&
   if(ver){const b=J.jefe.blanco();tmp.copy(b.p).project(cam);const on=tmp.z<1&&Math.abs(tmp.x)<1&&Math.abs(tmp.y)<1;mira.style.opacity=on?1:0;mira.style.transform=`translate(${(tmp.x*.5+.5)*an}px,${(-tmp.y*.5+.5)*al}px)`;mira.className=b.corta?'corta':''}else mira.style.opacity=0}
 
 // ---------- bucle
-let an=1,al=1;function mide(){an=innerWidth;al=innerHeight;const ver=an<al;fovB=ver?70:58;cam.aspect=an/al;ren.setPixelRatio(pr);ren.setSize(an,al,false);fx.alto(al*pr,fovB)}
+let an=1,al=1;function mide(){an=innerWidth;al=innerHeight;const ver=an<al;fovB=ver?70:58;cam.aspect=an/al;ren.setPixelRatio(pr);ren.setSize(an,al,false);J.altoPx=al*pr/(2*Math.tan(fovB*Math.PI/360));fx.alto(al*pr,fovB)}
 addEventListener('resize',mide);
 J.tr=0;
 function paso(dr){
@@ -217,7 +233,7 @@ function paso(dr){
     if(E.apaga)E.brillo=amor(E.brillo,0,1.1,dt);
     if(ojT)mOj.uniforms.a.value=amor(mOj.uniforms.a.value,1,1.8,dt);
     relT=Math.max(0,relT-dr*2.2);mundo.cielo.material.uniforms.pul.value=.10+Math.sin(J.t*.9)*.06+relT*.9+(ojT?.15:0);mundo.rayo(relT*(calmo?.25:1)*(.65+.35*Math.sin(relT*22)));mundo.foco.copy(H.pos);
-    mundo.paso(J.t);mundo.pasoC(dt);if(J.cap===2){bos.paso(dt);pasoCap2(dt);if(etapa===3&&Z.furiosa&&Z.activa&&!Z.sub){Z.sub=1;J.son.nivel(3)}else if(!Z.furiosa)Z.sub=0;const s=mundo.sol,q=.25,x=Math.round(H.pos.x/q)*q,z=Math.round(H.pos.z/q)*q;s.target.position.set(x,0,z);s.position.set(x-11,17,z+9)}J.des.paso(dt,J.t);camara(dr*(pausaG>0?.3:1));fx.paso(dt,J.t,cam);
+    mundo.paso(J.t);mundo.pasoC(dt);if(J.cap===2){bos.paso(dt);J.clima.paso(dt);pasoCap2(dt);if(etapa===3&&Z.furiosa&&Z.activa&&!Z.sub){Z.sub=1;J.son.nivel(3)}else if(!Z.furiosa)Z.sub=0;const s=mundo.sol,q=.25,x=Math.round(H.pos.x/q)*q,z=Math.round(H.pos.z/q)*q;s.target.position.set(x,0,z);s.position.set(x-11,17,z+9)}J.des.paso(dt,J.t);camara(dr*(pausaG>0?.3:1));fx.paso(dt,J.t,cam);
   }
   foto.furia=calmo?(H.fuV||0)*.5:H.fuV||0;if(est==='juego'){marcador(dr);aviso(dr);if(!C.activa)tormenta(dr);J.son.compas()}
 }

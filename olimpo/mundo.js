@@ -190,24 +190,24 @@ export function crearMundo(esc,ren,bajo){
     fb.mete(loft([[0,0,0,.18,.18],[0,.12,0,.42,.42],[0,.36,0,.62,.62],[0,.42,0,.60,.60]],16),{m:M(x,1.2,z),c:'#a86e30',met:1,rug:.4});fb.mete(aro(.61,.045,22,6),{m:M(x,1.6,z,90*R),c:'#d9a441',met:1,rug:.35});
     for(let k=0;k<9;k++)fb.mete(pena(.24,k*3+x,1),{m:M(x+Math.sin(k*2.4)*(k?.33:0),1.58,z+Math.cos(k*2.4)*(k?.33:0)),c:k%3?'#2a1712':'#ff5a14',luz:k%3?.0:.9,tx:'roca',te:2})}
   const bra=new THREE.Mesh(fb.geo(),material({esc:1.6,patina:.8,refl:.8,cerca:1}));bra.castShadow=true;g.add(bra);
-    const gF=new THREE.InstancedBufferGeometry();{const q=new THREE.PlaneGeometry(1.7,2.5);gF.index=q.index;gF.setAttribute('position',q.attributes.position);gF.setAttribute('uv',q.attributes.uv);gF.setAttribute('of',new THREE.InstancedBufferAttribute(new Float32Array(br.flatMap(([x,z])=>[x,2.6,z])),3));gF.instanceCount=br.length}
+    const gF=new THREE.InstancedBufferGeometry();{const q=new THREE.PlaneGeometry(1.7,2.5);gF.index=q.index;gF.setAttribute('position',q.attributes.position);gF.setAttribute('uv',q.attributes.uv);gF.setAttribute('of',new THREE.InstancedBufferAttribute(new Float32Array(br.flatMap(([x,z])=>[x,2.6,z])),3));gF.setAttribute('en',br.en=new THREE.InstancedBufferAttribute(new Float32Array(br.length).fill(1),1));gF.instanceCount=br.length}
     const fuego=new THREE.Mesh(gF,mF);fuego.frustumCulled=false;g.add(fuego)};
   const mF=enLineal(new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:2,uniforms:{t:{value:0}},
-    vertexShader:'attribute vec3 of;varying vec2 u;varying float s,ce;void main(){u=uv;s=of.x*3.+of.z;ce=smoothstep(2.6,4.6,distance(cameraPosition,of));vec3 d=normalize(cameraPosition-of);vec3 r=normalize(cross(vec3(0,1,0),d));gl_Position=projectionMatrix*viewMatrix*vec4(of+r*position.x+vec3(0,position.y,0),1.);}',
+    vertexShader:'attribute vec3 of;attribute float en;varying vec2 u;varying float s,ce;void main(){u=uv;s=of.x*3.+of.z;ce=smoothstep(2.6,4.6,distance(cameraPosition,of));vec3 d=normalize(cameraPosition-of);vec3 r=normalize(cross(vec3(0,1,0),d));gl_Position=projectionMatrix*viewMatrix*vec4(of+r*position.x*(.35+.65*en)+vec3(0,(position.y+1.25)*(.22+.78*en)-1.25,0),1.);}',
     fragmentShader:`uniform float t;varying vec2 u;varying float s,ce;${RUIDO}void main(){vec2 p=u;float n=vn(vec3(p.x*4.,p.y*3.4-t*3.4,s+t*.5))*.6+vn(vec3(p.x*9.,p.y*7.-t*5.5,s))*.4;float a=1.-smoothstep(.0,.38*(1.-p.y*.9),abs(p.x-.5+(n-.5)*.35*p.y));a*=smoothstep(1.02,.25,p.y+(1.-n)*.65)*smoothstep(0.,.10,p.y);vec3 c=mix(vec3(1.,.25,.04),vec3(1.,.85,.42),a*1.1-p.y*.45);gl_FragColor=vec4(c*a*1.1*ce,a*ce);}`}),3.2);
   hazBra(br,g1);act.push(t=>mF.uniforms.t.value=t);
   // el fuego alumbra de verdad: pocas luces que se quedan en los braseros más cercanos a la pelea
   const luces=[];for(let k=0;k<(bajo?2:3);k++){const l=new THREE.PointLight('#ff8a3a',0,15,1.7);const [x,z]=br[k];l.position.set(x*.96,2.7,z*.96);l.userData={k,i:0};esc.add(l);luces.push(l)}
   const foco=new THREE.Vector3();let tA=0;
-  act.push(t=>{const dt=lim(t-tA,0,.1);tA=t;const o=br.map(([x,z],k)=>[Math.hypot(x-foco.x,z-foco.z),k]).sort((a,b)=>a[0]-b[0]).slice(0,luces.length).map(a=>a[1]);
+  act.push(t=>{const dt=lim(t-tA,0,.1);tA=t;const o=br.map(([x,z,e],k)=>[Math.hypot(x-foco.x,z-foco.z)+(e===0?500:0),k]).sort((a,b)=>a[0]-b[0]).slice(0,luces.length).map(a=>a[1]);
     for(const l of luces){const u=l.userData,si=o.includes(u.k);u.i+=((si?1:0)-u.i)*(1-Math.exp(-4*dt));if(!si&&u.i<.03){const n=o.find(k=>!luces.some(q=>q.userData.k===k));if(n!==undefined){u.k=n;l.position.set(br[n][0]*(br===br1?.96:1),2.7,br[n][1]*(br===br1?.96:1))}}
-      l.intensity=u.i*(30+Math.sin(t*11+u.k*2)*3+Math.sin(t*17.3+u.k*5)*3.5+Math.sin(t*5.1+u.k)*3)}});
+      l.intensity=u.i*(br[u.k]&&br[u.k][2]===0?.05:1)*(30+Math.sin(t*11+u.k*2)*3+Math.sin(t*17.3+u.k*5)*3.5+Math.sin(t*5.1+u.k)*3)}});
   // rayos de luz que bajan de la grieta
   const mL=enLineal(new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending,side:2,uniforms:{t:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'uniform float t;varying vec2 u;void main(){float a=smoothstep(0.,.5,u.x)*smoothstep(1.,.5,u.x)*smoothstep(0.,.55,u.y)*smoothstep(1.,.8,u.y);gl_FragColor=vec4(vec3(1.,.72,.40)*a*(.12+.03*sin(t*.6+u.x*4.)),1.);}'}),1.6);
   for(let k=0;k<4;k++){const q=new THREE.Mesh(new THREE.PlaneGeometry(15+k*7,150),mL);q.position.set(-36+k*24,58,-150-k*6);q.rotation.z=(k-1.5)*.20;esc.add(q)}act.push(t=>mL.uniforms.t.value=t);
 
-  return {sol,cielo,olimpo,foco,g1,hemi,contra,hazBra,mP,fuegos(l){br=l||br1;for(const q of luces){q.userData.k=-1;q.userData.i=0;q.intensity=0}},columnas,tumba,repara,pasoC,rayo(v){cielo.material.uniforms.ray.value=v;hemi.intensity=.52+v*1.5},paso(t){for(const a of act)a(t)}};
+  return {sol,cielo,olimpo,foco,g1,hemi,contra,hazBra,mP,prende(l){let c=0;l.forEach((b,i)=>{const v=l.en.array[i],n=v+((b[2]??1)-v)*.08;if(Math.abs(n-v)>.0005){l.en.array[i]=n;c=1}});if(c)l.en.needsUpdate=true},fuegos(l){br=l||br1;for(const q of luces){q.userData.k=-1;q.userData.i=0;q.intensity=0}},columnas,tumba,repara,pasoC,rayo(v){cielo.material.uniforms.ray.value=v;hemi.intensity=.52+v*1.5},paso(t){for(const a of act)a(t)}};
 }
 
 export function crearAnfora(){
