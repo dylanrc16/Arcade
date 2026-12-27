@@ -110,7 +110,7 @@ export function crearJefe(J){
     if(at&&at.interr&&o.blanco&&o.blanco.corta&&E.t<at.interr){E.atur+=24*J.dif.fuerza;J.dice('¡Interrumpido!');J.lento(.2,.35);J.fx.destello(p,3,'#7ff5ea',.4);arranca('rebote')}
     {const l=loc(p),q=o.peso?1.9*(.6+.4*Math.min(1,o.peso)):o.lanza?1.1:.65,al=lim(p.y/5,.25,1);E.golpeCuerpo(-q*al*(l.z>-.5?1:-1),lim(l.x*.35,-1,1)*-q*.8,lim(l.x*.35,-1,1)*q*.5,-q*.7)}
     d*=(o.crit||1)*(E.est==='aturdido'?1.6:1)*(at&&at.debil?1.2:1);
-    if(E.est!=='aturdido')E.atur=Math.min(100,E.atur+(o.aturde||3)*J.dif.fuerza);
+    if(E.est!=='aturdido')E.atur=Math.min(100,E.atur+(o.aturde||3)*(J.pod.red&&o.lanza&&!o.vuelve?1.8:1)*J.dif.fuerza);
     E.vida-=d;flash=o.peso||o.lanza?.55:.3;const pe=o.peso||0;
     J.fx.chispas(p,pe?34:16,'#ffb648',pe?10:7);J.fx.chispas(p,pe?14:6,E.fase>1?'#ff7a1e':'#ffe0a0',4,{vida:1.6,tam:1.4});if(pe)J.fx.rocas(p,6,E.fase>1?'#ff9a3a':'#b9742f',5,.13);if(p.distanceTo(manI)<1.6&&E.fase<3){J.fx.rocas(p,5,'#a5dcf5',4.5,.14);J.son.hielo(.35)}
     J.fx.destello(p,pe?1.9:1.1,'#ffd28a',.16,Math.random()*3);J.son.carne(pe);J.sacude(pe?.6:o.lanza?.35:.22);J.pausa_golpe(pe?.11:o.lanza?.07:.045);J.vibra(pe?40:15);

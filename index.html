@@ -418,7 +418,7 @@ $('c-archivo').onchange = async e => {
   try {
     const t = await f.text(), p = JSON.parse(t); if (p.sitio !== 'maquinitas' || t.includes('<')) throw 0;
     juntar(p); if (+(p.deshielo || {}).cp > +(localStorage.getItem('deshielo.cp') || 0)) for (const k of DESHIELO) if (p.deshielo[k] != null) localStorage.setItem('deshielo.' + k, p.deshielo[k]);
-    const o = p.olimpo, m = leer('dioses-v1', {}); if (o && ((o.ganadas || 0) > (m.ganadas || 0) || (o.paso || 0) > (m.paso || 0))) escribir('dioses-v1', o);
+    const o = p.olimpo, m = leer('dioses-v1', {}); const va = q => (q.ganadas || 0) + (q.paso || 0) + (q.cap2 || 0) + (q.cap3 || 0); if (o && va(o) > va(m)) escribir('dioses-v1', o);
     aviso('Listo: tu progreso está aquí');
   } catch (x) { aviso('Ese archivo no es una copia de esta página'); }
 };

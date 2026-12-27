@@ -115,6 +115,7 @@ export function crearEscenas(J){
   // ================= capítulo 2
   const cab2=e=>V(0,.12,.06).applyMatrix4(e.h.cabeza.matrixWorld),ante=(e,x,y,z)=>()=>{const p=cab2(e),s=Math.sin(e.yaw),c=Math.cos(e.yaw);return V(p.x+s*z+c*x,p.y+y,p.z+c*z-s*x)},de=(x,y,z)=>()=>H.pos.clone().add(V(x,y,z));
   const salta=f=>{document.getElementById('salta').hidden=false;act.salta=()=>{act=null;son.calla();H.gesto=null;H.pose=null;H.cine=null;J.barras(false);J.lema('');J.titulo('');f()}};
+  C.u={corre,cara,ante,de,salta,quieta,tomaArma};
   // llega al bosque
   C.bosque=()=>{const B=J.bos;H.reinicia();H.pon(B.cx(B.z0),B.z0,Math.PI);H.pos.x=B.cx(B.z0);quieta();const x=B.cx(B.z0),fin=()=>{H.gesto=null;J.lema('');J.empiezaSendero()};
     corre([[.5,()=>J.habla('n9')],[6.5,()=>{J.relampago();son.trueno()}],[9.9,()=>{J.habla('y8');H.gesto={fuerza:.35}}]],

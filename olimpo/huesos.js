@@ -22,9 +22,9 @@ export function vestir(raiz,esq,geo,mat){
   raiz.add(m);return m;
 }
 export const pon=b=>{b.updateMatrix();b.matrixWorld.multiplyMatrices(b.parent.matrixWorld,b.matrix)};
-const m4=new THREE.Matrix4(),qp=new THREE.Quaternion(),qw=new THREE.Quaternion();
+const mE=new THREE.Matrix4(),m4=new THREE.Matrix4(),qp=new THREE.Quaternion(),qw=new THREE.Quaternion();
 export function mira(b,qMundo){ // fija la orientación de mundo de un hueso
-  qp.setFromRotationMatrix(b.parent.matrixWorld).invert();b.quaternion.copy(qp).multiply(qMundo);pon(b);
+  qp.setFromRotationMatrix(mE.extractRotation(b.parent.matrixWorld)).invert();b.quaternion.copy(qp).multiply(qMundo);pon(b);
 }
 const y=V(),z=V(),n=V(),p0=V(),d=V(),pp=V(),E=V(),t2=V();
 function orienta(b,dir,nn){

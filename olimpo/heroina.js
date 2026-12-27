@@ -63,7 +63,7 @@ export function crearHeroina(J){
   const pega1=(d,p,o)=>{J.jefe.dana(d,p,o);if(H.enFuria>0){J.fx.destello(p,o.peso?3:2,'#5ff5ea',.22,Math.random()*3);J.fx.chispas(p,o.peso?30:16,'#4df0e0',9,{tam:1.4});J.fx.onda(p,o.peso?3.6:2,'#4df0e0',.35,1.2)}if(J.pod.fuego&&J.jefe.quema){J.jefe.quema(o.peso?3:o.lanza?2:1.2,p);J.fx.chispas(p,o.peso?18:7,'#ff8a1e',6)}
     if(J.pod.fragua&&o.lanza&&!o.vuelve&&!H.cine){const q=p.clone().setY(.1);J.fx.onda(q,4,'#ff8a2a',.5);J.fx.rocas(p,10,'#ffb04a',7,.12);J.fx.destello(p,2.4,'#ff9a3a',.25);J.son.piedra(.9);J.sacude(.6);J.jefe.ola_(q,3.6,48*mult())}};
   H.golpe=()=>{
-    if(!H.vivo||H.cine)return;
+    if(H.vivo&&J.jefe.tira&&J.jefe.tira())return;if(!H.vivo||H.cine)return;
     if(H.est==='preso'){H.forcejeo();return}
     if(J.jefe.listo){J.remate();return}
     if(H.est!=='herida'&&H.est!=='rodilla'&&J.jefe.rematable){const e=J.jefe.rematable(H.pos);if(e){J.jefe.ejecuta(e);return}}
