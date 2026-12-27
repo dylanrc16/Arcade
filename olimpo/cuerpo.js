@@ -79,10 +79,11 @@ const AHOGADA=`ptz=0.;{float lu=dot(diffuseColor.rgb,vec3(.33));diffuseColor.rgb
         vec3 qv=vBi*vec3(26.,15.,26.)+vn(vBi*30.)*1.4;float ve=smoothstep(.055,.0,abs(vn(qv)-.5))*smoothstep(.35,.6,vn(vBi*9.+5.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.035,.085,.10),ve*.62);
         float oj=smoothstep(.030,.008,length(vec2((abs(vBi.x)-.031)*.9,vBi.y-1.655)))*step(.05,vBi.z);diffuseColor.rgb*=1.-oj*.85;float al=smoothstep(.50,.72,vn(vBi*11.)*.7+vn(vBi*38.)*.3);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.075,.035),al*.7);}`;
 // otra: color del cuero cabelludo de quien no es Yrsa; va sin pintura de guerra y con su propio destello
-export function matPiel(ligero,muerto,otra){const uG=muerto||otra?{value:0}:uGolpeY;
+// tono: palidez y tinte de la piel; uCara: luz suave de frente que acompaña los primeros planos
+export function matPiel(ligero,muerto,otra,tono='vec4(1.,1.,1.,0.)'){const uCa={value:0},uG=muerto||otra?{value:0}:uGolpeY;
   const m=new THREE.MeshStandardMaterial({map:tx('piel'),roughness:.52,envMapIntensity:.62});if(ligero)m.defines={...m.defines,LIGERO:1};
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,uTex,{uGolpe:uG});VER(s);
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+CAB+RUIDO+TRIPLANAR+'float pR,ptz;vec3 pG;')
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,uTex,{uGolpe:uG,uCara:uCa});VER(s);
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uCara;'+CAB+RUIDO+TRIPLANAR+'float pR,ptz;vec3 pG;')
      .replace('#include <map_fragment>',`#include <map_fragment>
        {vec3 cT;triplano(vBi*9.,normalize(vBn),1.,pG,pR,cT);float n=vn(vBi*14.)*.6+vn(vBi*41.)*.4;
         diffuseColor.rgb*=vec3(.90,.80,.74)*(.90+.16*n);
@@ -90,6 +91,7 @@ ${muerto?AHOGADA:`        // mejillas, nariz y nudillos con frío
         // pintura de guerra: una franja sobre el ojo izquierdo que baja a la mandíbula
         float fr=step(.05,vBi.z)*step(1.55,vBi.y);float x=vBi.x-.031-(vBi.y-1.652)*-.10+(vn(vBi*90.)-.5)*.006,yy=vBi.y+(vn(vBi*vec3(260.,40.,60.))-.5)*.03;ptz=fr*(smoothstep(.0135,.0105,abs(x))+smoothstep(.0035,.0022,abs(x-.0205)))*smoothstep(1.588,1.606,yy)*smoothstep(1.715,1.70,yy);
         ptz*=${otra?'0.':'smoothstep(.22,.42,vn(vBi*170.)*.6+vn(vBi*60.)*.5)'};diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.13,.15),ptz*.9);float cue=smoothstep(.0,.012,vBi.y-1.705-max(0.,vBi.z-.03)*.45)*step(1.5,vBi.y)+smoothstep(.0,.02,.02-vBi.z)*step(1.60,vBi.y);diffuseColor.rgb=mix(diffuseColor.rgb,${otra||'vec3(.16,.085,.04)'},clamp(cue,0.,1.));
+${otra?`{vec4 to=${tono};float lu=dot(diffuseColor.rgb,vec3(.3,.5,.2));diffuseColor.rgb=mix(diffuseColor.rgb,lu*to.rgb,to.w*(1.-clamp(cue,0.,1.)));float la=smoothstep(.0175,.012,abs(vBi.x))*smoothstep(.0085,.0045,abs(vBi.y-1.594))*step(.10,vBi.z);diffuseColor.rgb*=mix(vec3(1.),vec3(.80,.50,.50),la*.7);}`:''}
 `}
         // hollín y polvo de batalla
         float ho=smoothstep(.52,.85,vn(vBi*7.+3.)*.65+n*.4);diffuseColor.rgb*=1.-ho*.38;}`)
@@ -99,8 +101,9 @@ ${muerto?AHOGADA:`        // mejillas, nariz y nudillos con frío
      // la luz entra un poco en la piel: el borde de la sombra se tiñe de rojo
      .replace('#include <opaque_fragment>',`float nv=clamp(dot(normalize(vViewPosition),normal),0.,1.);float som=1.-smoothstep(.0,.35,dot(reflectedLight.directDiffuse,vec3(.33)));
        outgoingLight+=diffuseColor.rgb*${muerto?'vec3(.02,.10,.11)':'vec3(.20,.045,.02)'}*som*(1.-ptz)*.55+${muerto?'vec3(.35,.85,.9)*pow(1.-nv,3.)*.10':'vec3(1.,.78,.6)*pow(1.-nv,4.)*.14'};
+       ${otra?'outgoingLight+=diffuseColor.rgb*vec3(.62,.72,.92)*uCara*(.25+.75*pow(nv,1.3));':''}
        #include <opaque_fragment>`)};
-  if(muerto)m.roughness=.34;m.userData.uGolpe=uG;m.customProgramCacheKey=()=>'piel'+(ligero?1:0)+(muerto?'m':'')+(otra||'');return m}
+  if(muerto)m.roughness=.34;m.userData.uGolpe=uG;m.userData.uCara=uCa;m.customProgramCacheKey=()=>'piel'+(ligero?1:0)+(muerto?'m':'')+(otra||'');return m}
 export function matPelo(n,color,{corte=.38,rug=.5,brillo=1}={}){
   const m=new THREE.MeshStandardMaterial({map:tx(n),color,roughness:rug,side:THREE.DoubleSide,alphaToCoverage:true,envMapIntensity:.5});
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uGolpe:uGolpeY,uBr:{value:brillo},uCo:{value:corte}});VER(s);
@@ -112,7 +115,9 @@ export function matPelo(n,color,{corte=.38,rug=.5,brillo=1}={}){
        #include <opaque_fragment>`)};
   {const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>','gl_FragColor.a=cob;')}}
   m.customProgramCacheKey=()=>'pelo';return m}
-export function matOjos(){const m=new THREE.MeshStandardMaterial({map:tx('ojos'),roughness:.12,envMapIntensity:.9,color:'#b9b4ad',alphaTest:.5});return m}
+// brillo: color con que alumbra el iris de las cazadoras
+export function matOjos(brillo){const m=new THREE.MeshStandardMaterial({map:tx('ojos'),roughness:.12,envMapIntensity:.9,color:'#b9b4ad',alphaTest:.5});if(brillo){const u={uIris:{value:new THREE.Color(brillo)},uLu:{value:1}};m.userData.u=u;m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uIris;uniform float uLu;float iri;')
+    .replace('#include <map_fragment>','#include <map_fragment>\niri=smoothstep(.02,.10,sampledDiffuseColor.g-sampledDiffuseColor.r);float li=dot(sampledDiffuseColor.rgb,vec3(.33));diffuseColor.rgb=mix(diffuseColor.rgb,uIris*li*1.6,iri);').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=uIris*iri*(.35+li*2.2)*uLu;')};m.customProgramCacheKey=()=>'ojosB'}return m}
 // Pelaje por capas: cada capa deja ver menos hebras.
 export function pelaje(C,nombres,campo,{largo=.05,capas=10,suave=4,inf=.012,cae=.5,tonos=['#3c3128','#a8967e']}={}){
   const p=[],n=[],b=[],hh=[],si=[],sw=[],ca=cascara(C,campo,{inf,suave,canto:0}),G=ca.listo,P=G.attributes.position,N=G.attributes.normal;

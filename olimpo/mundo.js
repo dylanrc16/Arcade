@@ -1,5 +1,6 @@
 // El fiordo donde cayó el Olimpo: cielo, terreno, arena y ruinas.
 import * as THREE from 'three';
+import {geoPino,siembra} from './pinos.js';
 import {Forja,loft,placa,caja,bola,cono,cil,aro,roca,M,hacia,azar,entre,material,RUIDO,cargaImagen,texturaDe,enLineal} from './forma.js';
 import {suave,lim,V} from './huesos.js';
 const R=Math.PI/180;
@@ -163,12 +164,10 @@ export function crearMundo(esc,ren,bajo){
   for(let k=0;k<13;k++){const a=k*31+14,rr=18+(k*7%5)*.7,[x,z]=L(a,rr),m=M(x,base(x,z)-.3,z,entre(-.28,.28),azar()*6,entre(-.25,.25));
     f.mete(cil(.032,.036,2.7,6),{m:m.clone().multiply(M(0,1.35,0)),c:'#6b4a30'});f.mete(cono(.09,.42,4),{m:m.clone().multiply(M(0,2.88,0,0,0,0,1,1,.35)),c:'#9aa6b0',met:1,rug:.35,f:1})}
   // pinos nevados con tronco enterrado
+  const pin=[[],[]];
   for(let k=0;k<(bajo?46:80);k++){const a=k*137.5,rr=29+(k*37%60)*.62;if(Math.cos(a*R)<-.42)continue;const [x,z]=L(a,rr),h=entre(4,8.5),y=base(x,z)-.4;
-    f.mete(cil(.10,.24,h*.95,7),{m:M(x,y+h*.47,z),c:'#4a3426'});
-    // ramas en capas, caídas por el peso de la nieve
-    const Q=bajo?7:10,G=bajo?14:22;for(let j=0;j<Q;j++){const t=j/(Q-1),R0=h*(.27*(1-t*.88))*entre(.88,1.1),y1=y+h*(.20+t*.72),gi=azar()*6,v=[],ix=[];
-      for(let q=0;q<G;q++){const an=q/G*6.283+gi,pu=q%2?1:.52,rr=R0*pu*(.85+.3*Math.abs(Math.sin(q*7.3+j)));v.push(0,y1+h*.075,0, Math.cos(an)*rr*.55,y1+h*.018-(q%2?0:.03*h),Math.sin(an)*rr*.55, Math.cos(an)*rr,y1-h*.052*pu,Math.sin(an)*rr)}
-      for(let q=0;q<G;q++){const a=q*3,b=(q+1)%G*3;ix.push(a,b+1,a+1,a+1,b+1,b+2,a+1,b+2,a+2,a,a+1,b+1,a+1,b+2,b+1,a+1,a+2,b+2)}f.mete({v,i:ix},{m:M(x,0,z,entre(-.02,.02)*0,0,0),c:'#2b4038',rug:.95,f:0})}}
+    pin[k%2].push([x,y,z,h/6.4,a,entre(.8,1.2)])}
+  [0,1].forEach(q=>siembra(g1,geoPino(6.4,q*3.7+1,bajo),pin[q],1));
   // peñascos en la orilla de la arena
   for(let k=0;k<44;k++){const a=k*8.4+entre(-3,3),rr=entre(17.4,20.5),[x,z]=L(a,rr),s=entre(.35,1.0);f.mete(pena(s*1.35,k*3.7,bajo?2:3),{m:M(x,base(x,z)+s*.12,z,azar()*.6,azar()*6,0,1.15,.8,1),c:'#6d7177',tx:'roca'})}
   const ruinas=new THREE.Mesh(f.geo(),mR);ruinas.castShadow=true;ruinas.receiveShadow=true;g1.add(ruinas);

@@ -289,7 +289,7 @@ export function crearHeroina(J){
     else if(e==='esquiva'||e==='rueda')fu=Math.max(fu,.45);
     else if(!H.cine){if(H.escudo)fu=Math.max(fu,H.blo>0?1:.4);else if(H.guardia)fu=Math.max(fu,.22);if(H.vida<30){dl=Math.max(dl,.3);ab=Math.max(ab,.10+.08*Math.sin(J.t*6))}else if(H.lanzada>.4)ab=Math.max(ab,.08+.06*Math.sin(J.t*9))}
     if(H.enFuria>0)fu=Math.max(fu,.7);
-    const b=J.son.boca('y');if(b>.05){ab=Math.max(ab,b*.75);dl*=.7}
+    const b=J.boca('y');if(b>.05){ab=Math.max(ab,b*.75);dl*=.7}
     if((par-=dt)<0){par=1.6+Math.random()*3.4;parT=0;if(Math.random()<.18)par=.22}parT+=dt;const pk=parT<.17?Math.sin(parT/.17*Math.PI)**.7:0;oj=Math.max(oj,pk);
     const w=[oj,ab,fu*(1-dl*.6),dl],q=[pk>0?60:14,b>.05?30:16,14,16];
     for(let i=0;i<4;i++){car[i]=amor(car[i],w[i],q[i],dt);for(const m of o.cara)m.morphTargetInfluences[i]=i===0&&car[2]+car[3]>.1?Math.max(0,car[0]-(car[2]*.3+car[3]*.45)*car[0]):car[i]}

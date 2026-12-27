@@ -4,6 +4,7 @@ import {Forja,loft,caja,bola,cono,cil,aro,M,hacia,azar,entre,material} from './f
 import {suave,lim,V} from './huesos.js';
 import {pena,hazCuna} from './mundo.js';
 import {crearPuente,crearRemo} from './sendero.js';
+import {geoPino,siembra} from './pinos.js';
 const R=Math.PI/180,RA=14.6,Z1=116,BZ=[96,84],HU=[0,75,3.4]; // fin del sendero, bordes del barranco y hueco del remo
 // el sendero serpentea; se ensancha en el pórtico, donde hay emboscada
 export const cx=z=>Math.sin((z-14)*.075)*4.2*suave((z-10)/8);HU[0]=cx(75)+9.2;
@@ -41,22 +42,20 @@ export function crearBosque(J,mundo,bajo){
    const f=new Forja();f.mete({v,i:ix},{c:'#4e4a45',rug:.95,tx:'roca'});const m=new THREE.Mesh(f.geo(),mS);m.receiveShadow=true;m.frustumCulled=false;g.add(m)}
 
   // ---- árboles repetidos: dos pinos y un ciprés
-  const arbol=(tipo,s)=>{const f=new Forja(),cip=tipo===2,h=cip?7.2:6.4,Q=cip?(bajo?17:30):(bajo?9:14),G=cip?(bajo?14:22):bajo?14:24,rn=k=>h2(k*3.1+s,k*1.7+s*2);
-    f.mete(cil(cip?.07:.09,cip?.16:.23,h*(cip?.5:.95),7),{m:M(0,h*(cip?.22:.45),0),c:'#4a3426',tx:'madera',te:.8});
-    if(cip)f.mete(loft([[0,.55,0,.12,.12],[0,1.3,0,.48,.48],[0,2.8,0,.60,.60],[0,4.6,0,.46,.46],[0,6.3,0,.18,.18],[0,7.15,0,.02,.02]],12,(t,i)=>1+Math.sin(t*5+i*2.1)*.10),{c:'#263d30',rug:.95,tx:'madera',te:3});
+  const arbol=(tipo,s)=>{if(tipo<2)return geoPino(6.4,s,bajo);const f=new Forja(),h=7.2,Q=bajo?17:30,G=bajo?14:22,rn=k=>h2(k*3.1+s,k*1.7+s*2);
+    f.mete(cil(.07,.16,h*.5,7),{m:M(0,h*.22,0),c:'#4a3426',tx:'madera',te:.8});
+    f.mete(loft([[0,.55,0,.12,.12],[0,1.3,0,.48,.48],[0,2.8,0,.60,.60],[0,4.6,0,.46,.46],[0,6.3,0,.18,.18],[0,7.15,0,.02,.02]],12,(t,i)=>1+Math.sin(t*5+i*2.1)*.10),{c:'#263d30',rug:.95,tx:'madera',te:3});
     for(let j=0;j<Q;j++){const t=j/(Q-1),v=[],ix=[],gi=rn(j)*6;
-      if(cip){const y=.7+t*5.7,R0=.30+.52*Math.pow(Math.sin(Math.min(1,.16+t*.92)*Math.PI),.75);for(let q=0;q<G;q++){const a=q/G*6.283+gi,pu=q%2?1:.62,ra=rn(j*20+q),rr=R0*(.80+.20*pu)*(.80+.34*ra),al=(.34+.44*ra)*pu;v.push(Math.cos(a)*rr*.62,y-.22,Math.sin(a)*rr*.62,Math.cos(a)*rr*1.02,y+al*.35,Math.sin(a)*rr*1.02,Math.cos(a+.05)*rr*(.92-.1*ra),y+al+.08,Math.sin(a+.05)*rr*(.92-.1*ra))}
+      {const y=.7+t*5.7,R0=.30+.52*Math.pow(Math.sin(Math.min(1,.16+t*.92)*Math.PI),.75);for(let q=0;q<G;q++){const a=q/G*6.283+gi,pu=q%2?1:.62,ra=rn(j*20+q),rr=R0*(.80+.20*pu)*(.80+.34*ra),al=(.34+.44*ra)*pu;v.push(Math.cos(a)*rr*.62,y-.22,Math.sin(a)*rr*.62,Math.cos(a)*rr*1.02,y+al*.35,Math.sin(a)*rr*1.02,Math.cos(a+.05)*rr*(.92-.1*ra),y+al+.08,Math.sin(a+.05)*rr*(.92-.1*ra))}
         for(let q=0;q<G;q++){const a=q*3,b=(q+1)%G*3;ix.push(a,a+1,b+1,a,b+1,b,a+1,a+2,b+2,a+1,b+2,b+1)}f.mete({v,i:bajo?ix:[...ix,...ix.map((_,i)=>ix[i-i%3+[0,2,1][i%3]])]},{c:['#30483a','#293f33','#38513f'][j%3],rug:.95,tx:'lana',te:.8,t:(x,yy,z)=>.62+.45*suave((Math.hypot(x,z)/R0-.6)/.4)})}
-      else{const R0=h*(.29*(1-t*.88))*(.88+.22*rn(j)),y1=h*(.17+t*.74);
-        for(let q=0;q<G;q++){const an=q/G*6.283+gi,pu=q%2?1:.52,rr=R0*pu*(.85+.3*Math.abs(Math.sin(q*7.3+j+s)));v.push(0,y1+h*.075,0,Math.cos(an)*rr*.55,y1+h*.018-(q%2?0:.03*h),Math.sin(an)*rr*.55,Math.cos(an)*rr,y1-h*.052*pu,Math.sin(an)*rr)}
-        for(let q=0;q<G;q++){const a=q*3,b=(q+1)%G*3;ix.push(a,b+1,a+1,a+1,b+1,b+2,a+1,b+2,a+2,a,a+1,b+1,a+1,b+2,b+1,a+1,a+2,b+2)}f.mete({v,i:ix},{c:'#2b4038',rug:.95,tx:'madera',te:2})}}
-    const ge=f.geo();if(cip){const p=ge.attributes.position,n=ge.attributes.normal;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),r=Math.hypot(x,z)||1;if(r<.2)continue;const y=.30+.5*(p.getY(i)/7.2),l=Math.hypot(1,y);n.setXYZ(i,x/r/l,y/l,z/r/l)}}return ge};
+    }
+    const ge=f.geo();{const p=ge.attributes.position,n=ge.attributes.normal;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),r=Math.hypot(x,z)||1;if(r<.2)continue;const y=.30+.5*(p.getY(i)/7.2),l=Math.hypot(1,y);n.setXYZ(i,x/r/l,y/l,z/r/l)}}return ge};
   {const lug=[[[],[]],[[],[]],[[],[]]],lej2=[[[],[]],[[],[]],[[],[]]];let k=0,int=0;const N=bajo?200:520,O=new THREE.Object3D(),CO=new THREE.Color();
    while(k<N&&int++<N*30){const l=Math.random,u=h2(int,1.3),w=h2(int,7.7),q=h2(int,3.9);const z=-46+u*196,x=(w*2-1)*(16+42*q),d=dist(x,z);if(d<2.0||d>46||z>81&&z<99)continue;if(d>9&&h2(int,5.1)>.55+.0*z)continue;
      if(z<-14&&Math.abs(x+2)<13+(-14-z)*.35)continue; // se deja ver el templo y la grieta
      const mito=n2(x*.09+20,z*.09),t=mito>.56?2:h2(int,2.2)<.5?0:1;if([...lug[t][0],...lug[t][1],...lej2[t][0],...lej2[t][1]].some(p=>Math.hypot(p[0]-x,p[1]-z)<1.5))continue;
      (z>82?lej2:lug)[t][d<10?0:1].push([x,z,.72+h2(int,9.1)*.75,h2(int,4.4)*6.28]);k++}
-   [0,1,2].forEach(t=>{const ge=arbol(t,t*3.7+1);[...lug[t],...lej2[t]].forEach((L,j)=>{const lej=j%2;if(!L.length)return;const m=new THREE.InstancedMesh(ge,mR,L.length);L.forEach(([x,z,s,r],i)=>{O.position.set(x,alt2(x,z)-.25,z);O.rotation.set((h2(i,1)-.5)*.07,r,(h2(i,2)-.5)*.07);O.scale.set(s,s*(.92+h2(i,3)*.2),s);O.updateMatrix();m.setMatrixAt(i,O.matrix);m.setColorAt(i,CO.setScalar(.8+h2(i,6)*.4))});m.castShadow=!lej;m.receiveShadow=!lej;m.frustumCulled=false;g.add(m);if(j>1)norte.push(m)})})}
+   [0,1,2].forEach(t=>{const ge=arbol(t,t*3.7+1);[...lug[t],...lej2[t]].forEach((L,j)=>{const lej=j%2;if(!L.length)return;if(t<2){const m=siembra(g,ge,L.map(([x,z,s,r],i)=>[x,alt2(x,z)-.25,z,s,r,.8+h2(i,6)*.4]),!lej);if(j>1)norte.push(m);return}const m=new THREE.InstancedMesh(ge,mR,L.length);L.forEach(([x,z,s,r],i)=>{O.position.set(x,alt2(x,z)-.25,z);O.rotation.set((h2(i,1)-.5)*.07,r,(h2(i,2)-.5)*.07);O.scale.set(s,s*(.92+h2(i,3)*.2),s);O.updateMatrix();m.setMatrixAt(i,O.matrix);m.setColorAt(i,CO.setScalar(.8+h2(i,6)*.4))});m.castShadow=!lej;m.receiveShadow=!lej;m.frustumCulled=false;g.add(m);if(j>1)norte.push(m)})})}
 
   // ---- ruinas griegas y restos nórdicos
   const f=new Forja(),MAR=['#a8a196','#8f8b84','#b5ae9f'],cho=[];

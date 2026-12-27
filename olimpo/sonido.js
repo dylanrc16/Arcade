@@ -33,7 +33,7 @@ export function crearSonido(){
     const h={n,a,g,T,q,r:a.playbackRate.value};if(frase(n)){hab=h;aparta(.38,q[1]*.8)}else if(n[0]!=='a')esf=h;return q[1]};
   let esf=null;const calla=()=>{clearTimeout(esp);if(hab&&c){const T=c.currentTime;hab.g.gain.setTargetAtTime(0,T,.05);try{hab.a.stop(T+.3)}catch(e){}hab=null}};
   // qué tanto abre la boca quien habla, leído de la propia grabación
-  const boca=q=>{const mide=h=>{if(!h||!buf.voz)return 0;const t=(c.currentTime-h.T)*h.r;if(t<0||t>h.q[1])return 0;const d=buf.voz.getChannelData(0),sr=buf.voz.sampleRate,i=Math.floor((h.q[0]+t)*sr);let e=0;for(let k=0;k<900;k+=6){const x=d[i+k]||0;e+=x*x}return Math.min(1,Math.sqrt(e/150)*4.2)};return q==='t'?(hab&&hab.n[0]==='t'?mide(hab):0):Math.max(hab&&hab.n[0]==='y'?mide(hab):0,mide(esf))};
+  const boca=q=>{const mide=h=>{if(!h||!buf.voz)return 0;const t=(c.currentTime-h.T)*h.r;if(t<0||t>h.q[1])return 0;const d=buf.voz.getChannelData(0),sr=buf.voz.sampleRate,i=Math.floor((h.q[0]+t)*sr);let e=0;for(let k=0;k<900;k+=6){const x=d[i+k]||0;e+=x*x}return Math.min(1,Math.sqrt(e/150)*4.2)};return q!=='y'?(hab&&hab.n[0]===q?mide(hab):0):Math.max(hab&&hab.n[0]==='y'?mide(hab):0,mide(esf))};
   const S={get on(){return on},tema:cambiaTema,get cual(){return tema},voz,calla,boca,VOZ,
     abre(){if(c){c.resume();return}try{c=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
       M=c.createDynamicsCompressor();M.threshold.value=-14;M.ratio.value=5;const v=S.v=c.createGain();v.gain.value=on?.85:0;M.connect(v);v.connect(c.destination);

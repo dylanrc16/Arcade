@@ -13,6 +13,7 @@ export function crearPuente(J,g,cx,z0,z1){
   const pinta=()=>{L.forEach((s,i)=>{const q=s.st===1?.022:0;O.position.set(s.x+Math.sin(J.t*61+i)*q,s.y+s.b+Math.sin(J.t*47+i*2)*q-(s.st===1?s.t*.05:0),s.z);O.rotation.set(s.rx+Math.sin(J.t*39+i)*q,s.ry,s.rx*.6);O.scale.setScalar(s.y<-13?.001:1.05);O.updateMatrix();m.setMatrixAt(i,O.matrix)});m.instanceMatrix.needsUpdate=true};
   const suelta=s=>{s.st=2;s.vy=0;J.fx.rocas(V(s.x,-.1,s.z),12,'#bfe6f5',3.5,.13);J.fx.polvo(V(s.x,0,s.z),6,2,.8,'#e3eef5',.5);J.son.hielo(.9)};
   const B={L,z0,z1,repara(){for(const s of L)Object.assign(s,{st:0,t:0,y:0,vy:0,rx:0});pinta()},
+    quita(){for(const s of L)Object.assign(s,{st:2,t:0,y:-14.5,vy:0});pinta()},
     // cae todo detrás de Yrsa
     derrumba(){L.forEach((s,i)=>{if(s.st<2){s.st=1;s.t=.9-(s.z-z1)*.05;if(s.t>.96)s.t=.96}})},
     // ¿hay losa bajo este punto? la que se pisa empieza a quebrarse

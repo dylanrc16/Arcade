@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {Forja,loft,placa,caja,bola,cono,cil,aro,M,hacia,entre,material,enLineal,RUIDO} from './forma.js';
 import {V,esqueleto,vestir,suave,lim,mez,amor,angulo,copia,cuadro} from './huesos.js';
-import {cuerpo,cascara,conUV,matPiel,matPelo,pelaje,matPelaje} from './cuerpo.js';
+import {cuerpo,cascara,conUV,matPiel,matPelo,pelaje,matPelaje,matOjos,conCara,dientes,hueco} from './cuerpo.js';
 import {clip,dur} from './movs.js';
 const R=Math.PI/180,suma=(w,...n)=>{let s=0;for(const k of n)s+=w[k]||0;return s};
 const PLA='#b9c6d6',PLA2='#8492a4';
@@ -50,28 +50,31 @@ export function crearCazadora(v){
   const cw=(a,y)=>{const p=suave((y-1.12)/.12),b=suave((y-.84)/.12);return{capa1:p,capa2:(1-p)*b,capa3:(1-p)*(1-b)}},yc=ar?.80:.62,an=[];for(let k=0;k<=16;k++){const t=k/16;an.push([0,yc+t*(1.45-yc),-.03-(1-t)*.05,.272-t*.092,.225-t*.09])}
   f.mete(placa(an,118*R,242*R,.006,44,(t,i)=>1+(Math.sin(t*15+i*.06)*.07+Math.sin(t*27+1+i*.12)*.03)*(1-i/17)),{c:T.cap,rug:.95,tx:'lana',h:cw,t:(x,y)=>y>yc+.03&&y<yc+.055?new THREE.Color(T.bor):.55+.5*suave((y-yc)/.5)});
   const pts=C.ojos||[[-.031,1.655,.13],[.031,1.655,.13]],raiz=new THREE.Group();raiz.add(esq.h.cad);
-  for(const p of pts)f.mete(bola(.0105,12,8),{m:M(p[0],p[1],p[2]+.0035,0,0,0,1.15,.62,.5),c:ar?'#dcecff':'#7fd8ff',luz:1.7,h:'cabeza'});
   if(ar){ // media máscara de plata con la luna en la frente
-    const oy=pts[0][1],ox=Math.abs(pts[0][0]);pon((x,y,z,w)=>Math.min(y-(oy-.026+Math.abs(x)*.32),oy+.050-y+Math.abs(x)*.16,z-.048,Math.hypot((Math.abs(x)-ox)/1.75,y-oy-.001-(Math.abs(x)-ox)*.20)*1.0-.0092,suma(w,'cabeza')-.4),{inf:(x,y,z)=>.0065+.006*Math.exp(-((x/.008)**2)),min:.0055,suave:3},{c:'#d3deea',met:.55,rug:.42,tx:'hierro',te:.6});
+    const oy=pts[0][1],ox=Math.abs(pts[0][0]);pon((x,y,z,w)=>Math.min(y-(oy-.026+Math.abs(x)*.32),oy+.064-y+Math.abs(x)*.10,z-.048,Math.hypot((Math.abs(x)-ox)/1.75,y-oy-.001-(Math.abs(x)-ox)*.20)*1.0-.0092,suma(w,'cabeza')-.4),{inf:(x,y,z)=>.0065+.006*Math.exp(-((x/.008)**2)),min:.0055,suave:3},{c:'#d3deea',met:.55,rug:.42,tx:'hierro',te:.6});
     f.mete(aro(.030,.0062,22,6,Math.PI*1.25),{m:M(0,oy+.072,.128,-.42,0,-Math.PI*1.125),c:'#e2ecf6',met:1,rug:.25,h:'cabeza'});
     // carcaj a la espalda con flechas
     const Q=M(-.05,1.25,-.205,.10,0,.42),q=(g,m,o)=>f.mete(g,{m:Q.clone().multiply(m),h:'pecho',...o});q(loft([[0,-.24,0,.040,.034],[0,-.22,0,.052,.044],[0,.20,0,.062,.052],[0,.215,0,.066,.056]],18),M(),{c:T.cue,rug:.7,tx:'cuero'});for(const y of [-.17,.0,.195])q(aro(.060,.007,20,6),M(0,y,0,90*R,0,0,1+(y-.2)*.15,.86+(y-.2)*.15,1),{c:PLA,met:1,rug:.35});
     for(let k=0;k<7;k++){const a=k*2.4,r=k?.030:0,x=Math.cos(a)*r,z=Math.sin(a)*r*.8,l=.10+(k%3)*.02;q(cil(.0035,.0035,.16+l,5),M(x,.20+l/2,z),{c:'#cfc4a6'});for(let j=0;j<3;j++)q(caja(.0016,.062,.017),M(x,.26+l,z,0,j*2.094,0).multiply(M(0,0,.010)),{c:k%2?'#e7eef5':'#9fb7d0'})}}
-  else{ // capucha y paño que tapa la boca
+  else{ // capucha, y el paño que llevaba en la boca bajado al cuello
     const oy=pts[0][1],bor=(x,y,z)=>Math.max(.078-z-(y<1.57?.03:0),y-(oy+.040-Math.abs(x)*.25));pon((x,y,z,w)=>Math.min(y-1.452,bor(x,y,z),suma(w,'cabeza','pecho')-.4,.17-Math.abs(x)),{inf:(x,y,z)=>.034+.012*suave((y-1.66)/.06)+.030*suave((.02-z)/.10)*suave((y-1.60)/.10)+.005*Math.sin(y*60+z*46),suave:18},{c:'#3c607e',rug:.9,tx:'lana'});
-    pon((x,y,z,w)=>Math.min(y-1.47,oy-.030+Math.abs(x)*.10-y,suma(w,'cabeza','pecho')-.4),{inf:(x,y,z)=>.013+.004*Math.sin(y*150+x*20)+.010*suave((1.56-y)/.05),suave:16},{c:'#17232f',rug:.95,tx:'lana'});
+    pon((x,y,z,w)=>Math.min(y-1.47,1.532+Math.max(0,.06-z)*.42-y,suma(w,'cabeza','pecho')-.4),{inf:(x,y,z)=>.013+.004*Math.sin(y*150+x*20)+.010*suave((1.56-y)/.05),suave:16},{c:'#17232f',rug:.95,tx:'lana'});
   }
   const mat=material({esc:4.2,borde:ar?'#e6efff':'#bfe2ff',fb:.22,refl:.95}),L=mat.defines&&mat.defines.LIGERO,ropa=vestir(raiz,esq,f.geo(),mat);
-  const mp=matPiel(L,0,ar?'vec3(.42,.46,.50)':'vec3(.03,.032,.04)'),P=K.P,W=K.W;
-  const todas=[ropa,vestir(raiz,esq,conUV(K,esq.nombres,i=>{const y=P[i*3+1],w=W[i];return y>1.40&&suma(w,'cabeza','pecho')>.5||suma(w,'brD','brI','anD','anI','maD','maI')>.45&&(ar?y<1.31:y<1.0)}),mp)];
+  const mp=matPiel(L,0,ar?'vec3(.42,.46,.50)':'vec3(.03,.032,.04)',ar?'vec4(1.10,1.10,1.16,.55)':'vec4(1.06,.98,.96,.38)'),P=K.P,W=K.W;
+  const todas=[ropa,vestir(raiz,esq,conCara(conUV(K,esq.nombres,i=>{const y=P[i*3+1],w=W[i];return y>1.40&&suma(w,'cabeza','pecho')>.5||suma(w,'brD','brI','anD','anI','maD','maI')>.45&&(ar?y<1.31:y<1.0)}),'cuerpo',K),mp)];
+  // cara viva: ojos con el iris encendido, cejas, pestañas y boca
+  const mo=matOjos(ar?'#cfe4ff':'#5fd0ff'),fina=(g,m)=>{const q=vestir(raiz,esq,g,m);q.castShadow=false;todas.push(q);return q};fina(conUV(C.eyes,esq.nombres),mo);
+  const cerca=[fina(conCara(conUV(C.eyebrows,esq.nombres),'eyebrows',C.eyebrows),matPelo('cejas',ar?'#aeb8c4':'#23262c',{corte:.25,brillo:.2})),fina(conCara(conUV(C.eyelashes,esq.nombres),'eyelashes',C.eyelashes),matPelo('pestanas',ar?'#4a5260':'#14161a',{corte:.3,brillo:0})),
+    fina(dientes(esq.nombres),new THREE.MeshStandardMaterial({color:'#b9a78c',roughness:.35,envMapIntensity:.25})),fina(hueco(esq.nombres),new THREE.MeshBasicMaterial({color:'#0d0303',side:THREE.DoubleSide}))];
   const corto=(g,a,b,d)=>{const m=vestir(raiz,esq,pelaje(K,esq.nombres,g,{capas:L?6:10,suave:14,...a}),matPelaje(...b));m.castShadow=false;todas.push(m)};
   if(ar){const atras=p=>{const t=suave((1.60-p[1])/.13);return[p[0]*(1-t*.15),p[1],p[2]-t*.112]};todas.push(vestir(raiz,esq,conUV(C.hair,esq.nombres,null,atras),matPelo('pelo','#dfe8f2',{brillo:.8})));
     corto((x,y,z,w)=>Math.min(y-1.405+Math.max(0,-z)*.25-Math.max(0,z)*.12,1.505-y,(.19-Math.abs(x))*.6,suma(w,'pecho','cabeza')-.25),{largo:.042,inf:.034,cae:.4,tonos:0},['#7d8894','#e6edf2'])}
   else{corto((x,y,z,w)=>Math.min(y-1.33+Math.max(0,-z)*.30-Math.max(0,z)*.05,1.515-y,(.225-Math.abs(x))*.6,suma(w,'pecho','cabeza','brD','brI')-.25),{largo:.085,inf:.040,cae:.6},['#3d434a','#b9c2ca']);
     corto((x,y,z,w)=>Math.min(.435-y,y-.33,suma(w,'piD','piI','muD','muI')-.4),{largo:.050,inf:.020,cae:.7},['#3d434a','#aeb7bf']);
-    const oy=pts[0][1];corto((x,y,z,w)=>Math.min(.013-Math.abs(Math.max(.078-z,y-(oy+.040-Math.abs(x)*.25))-.010),y-1.555,suma(w,'cabeza')-.4),{largo:.034,inf:.040,cae:.05},['#59616a','#d5dde3'])}
+    const oy=pts[0][1];corto((x,y,z,w)=>Math.min(.013-Math.abs(Math.max(.078-z,y-(oy+.040-Math.abs(x)*.25))-.010),y-oy-.012,suma(w,'cabeza')-.4),{largo:.034,inf:.040,cae:.05},['#59616a','#d5dde3'])}
   raiz.updateMatrixWorld(true);const sk=new THREE.Skeleton(esq.lista);for(const m of todas)m.bind(sk,new THREE.Matrix4());
-  const arma=new THREE.Mesh(ar?geoArco():geoLanza(),mat);arma.castShadow=true;arma.frustumCulled=false;const o={raiz,h:esq.h,mat,mp,arma};
+  const arma=new THREE.Mesh(ar?geoArco():geoLanza(),mat);arma.castShadow=true;arma.frustumCulled=false;const o={raiz,h:esq.h,mat,mp,mo,arma,cerca,cara:[todas[1],...cerca]};
   if(ar){o.cuerda=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.0022,.0022,1,4).translate(0,.5,0),new THREE.MeshBasicMaterial({color:new THREE.Color(.9,1.2,1.5)}));m.frustumCulled=false;arma.add(m);return m});o.fle=new THREE.Mesh(geoFlecha(),matFlecha());o.fle.frustumCulled=false;o.fle.visible=false}
   return o}
 
@@ -269,8 +272,17 @@ export function crearCaza(J,A,{cambia,vivo,todos}){
       if(v>.25){const n=v>3.4?'corre':v>2.1?'trota':'anda',l=V(e.vel.x,0,e.vel.z).applyAxisAngle(UP,-e.yaw),at=l.z<-.2?-1:1;e.fas=(e.fas+at*J.dt*v/(n==='anda'?1.5:n==='trota'?3.1:4.2)+1)%1;clip(Q,n,e.fas*dur(n));const k=lim(v/1.1,0,1);
         for(const q of ['h','hr','fI','fD','kI','kD','yF'])o[q]=o[q].map((x,i)=>mez(x,Q[q][i],k));o.h[1]-=e.v===5?.07:.03;const g=lim(Math.atan2(l.x,Math.abs(l.z)+.001),-.9,.9)*at*k*lim(Math.abs(l.x)/v,0,1);o.hr[1]+=g*.6;o.t[1]-=g*.5+o.hr[1]*.4;o.yF=o.yF.map(x=>x+g*.6);o.kI[0]+=g*.5;o.kD[0]+=g*.5}}
     return o};
+  // gestos: parpadeo, esfuerzo al pegar, dolor, y la boca con la voz de cada una. De lejos sólo quedan los ojos
+  const rostro=(e,dt)=>{const cp=J.cam.position,d=Math.hypot(cp.x-e.pos.x,cp.y-1.6-(e.alto||0),cp.z-e.pos.z),ce=d<5.5,c=e.car||(e.car=[0,0,0,0]);for(const m of e.o.cerca)m.visible=ce;
+    e.o.mp.userData.uCara.value=amor(e.o.mp.userData.uCara.value,J.cine&&J.cine.activa?.30*lim((4-d)/2,0,1):.05,6,dt);e.o.mo.userData.u.uLu.value=(e.est==='ataque'||C.furiosa===e?1.9:1.1)*(e.est==='rendida'?.55:1);
+    if((e.parp=(e.parp??2)-dt)<0){e.parp=1.8+Math.random()*3.2;e.parT=0}e.parT=(e.parT??9)+dt;const pk=e.parT<.17?Math.sin(e.parT/.17*Math.PI)**.7:0;
+    let fu=.18,dl=0,ab=0,oj=pk;const s=e.est;
+    if(s==='ataque'){const k=lim(1-Math.abs(e.t-e.at.imp)/.5,0,1);fu=.35+.65*k;ab=e.at.d>14?.6*k*k:.1*k}else if(s==='herido'){dl=1-lim(e.t/.6,0,1);ab=.4*dl}else if(s==='aturdido'||s==='remate'){dl=.8;ab=.25+.08*Math.sin(J.t*7);oj=Math.max(oj,.25)}
+    else if(s==='rendida'){dl=.65;ab=.10+.06*Math.sin(J.t*4.5);fu=0}else if(s==='alza')dl=.6;else if(C.furiosa===e)fu=.7;
+    const b=J.boca(e.v===4?'r':'s');if(b>.05){ab=Math.max(ab*.4,b*.85);dl*=.75;fu=Math.max(fu,s==='rendida'?0:.35)}
+    const w=[oj,ab,fu*(1-dl*.6),dl],r=[pk>0?60:14,b>.05?30:16,12,12];for(let i=0;i<4;i++){c[i]=amor(c[i],w[i],r[i],dt);if(d<9)for(const m of e.o.cara)m.morphTargetInfluences[i]=i===0&&c[2]+c[3]>.1?Math.max(0,c[0]-(c[2]*.3+c[3]*.45)*c[0]):c[i]}};
   // capa, trenza, arco, cuerda y flecha puesta
-  C.viste=(e,dt)=>{const h=e.h,w=e.o.arma,S=e.esc;
+  C.viste=(e,dt)=>{rostro(e,dt);const h=e.h,w=e.o.arma,S=e.esc;
     if(e.v===4){(e.arcoP||(e.arcoP=V())).set(.018,-.078,0).applyMatrix4(h.maI.matrixWorld);if(e.est!=='rendida'){const P=e.P,c=Math.cos(e.yaw),s=Math.sin(e.yaw),D=(a,o)=>o.set(a[0]*c+a[2]*s,a[1],a[2]*c-a[0]*s).normalize(),y=D(P.a,V()),z=D(P.b,V());if(e.tensa){z.set(e.arcoP.x-e.mano.x,e.arcoP.y-e.mano.y,e.arcoP.z-e.mano.z).normalize()}const x=V().crossVectors(y,z).normalize();y.crossVectors(z,x);w.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));w.position.copy(e.arcoP)}
       else{const k=suave((e.t-.1)/.4);w.position.lerp(T.set(e.pos.x+Math.cos(e.yaw)*.55+Math.sin(e.yaw)*.3,.05,e.pos.z-Math.sin(e.yaw)*.55+Math.cos(e.yaw)*.3),k*.3);w.quaternion.slerp(q.setFromEuler(new THREE.Euler(Math.PI/2,0,e.yaw+1.2)),k*.3)}
       w.scale.setScalar(S);w.updateMatrixWorld();const m=e.tensa?w.worldToLocal(T.copy(e.mano)):T.set(0,0,-.13);e.o.cuerda.forEach((c,i)=>{const s=i?-1:1;c.position.set(0,PT[0]*s,PT[1]);U.copy(m).sub(c.position);c.scale.set(1,U.length(),1);c.quaternion.setFromUnitVectors(UP,U.normalize())});
