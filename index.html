@@ -84,6 +84,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);paddi
 #instalar{display:flex;gap:12px;align-items:center;margin-bottom:14px}
 #instalar p{flex:1;font-size:15px;line-height:1.3}
 .maq.larga{grid-column:1/-1;text-decoration:none}
+.maq.larga{order:0}.larga .baja{font-weight:500}
 .larga .rot{font-size:clamp(20px,6vw,28px);min-height:60px}.larga .pan img{aspect-ratio:16/9}
 .copia{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
 nav div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:560px;margin:0 auto}
@@ -166,7 +167,7 @@ input{width:100%;height:44px;border:2px solid var(--ink);border-radius:9px;backg
 #aviso.v{transform:translate(-50%,0)}
 .jugando #aviso{top:62px;transform:translate(-50%,-140px)}.jugando #aviso.v{transform:translate(-50%,0)}
 @media(min-width:800px){
- .larga .pan img{aspect-ratio:3/1}
+ .maq.larga{order:1}.larga .pan img{aspect-ratio:3/1}
  .sala{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 18px}.maq.dia{grid-column:span 2;grid-row:span 2}
  .dia .pan img{position:absolute;inset:0 9px 9px;width:calc(100% - 18px);height:calc(100% - 9px);aspect-ratio:auto}
 }
@@ -294,7 +295,7 @@ addEventListener('hashchange', () => { const v = $('tabs').querySelector('[aria-
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) location.hash = b.dataset.v; };
 
 /* ---------- Pantallas ---------- */
-let porConfirmar = null, confT;
+let porConfirmar = null, confT, bajaTxt = 'Jugalo con el celular acostado y con audífonos.';
 // las mejoras de la Pulpería son una lista de compras, no algo que se pone y se quita
 const enLista = (j, p) => (j.une || []).includes(p[5]);
 const abiertoEn = (j, p, s) => !!est.tiene[j.id + ':' + p[0]] || (enLista(j, p) ? (s[p[5]] || []).includes(p[0]) : (s[j.cuenta[0]] || 0) >= p[3]);
@@ -308,9 +309,10 @@ function marca(j, s) {
 }
 function pintar() {
   $('saldo').textContent = fmt(saldo()); const d = delDia(), P = new Map(JUEGOS.map(j => [j, prog(j)]));
+  const olimpo = `<a class="maq larga" href="olimpo/index.html" style="--c:#8a5a1c"><span class="rot">Ragnarök: Fall of Olympus</span><span class="pan"><img src="img/olimpo.webp" alt=""></span><span class="mando"><i></i><i></i><i></i><i></i></span><span class="pie"><b>Dioses nórdicos contra griegos</b><br><span class="baja" id="baja">${bajaTxt}</span></span></a>`;
   $('sala').innerHTML = [d, ...JUEGOS.filter(j => j !== d)].map(j => {
     const s = P.get(j), q = quedan(j.id);
-    return `<button class="maq ${j === d ? 'dia' : ''}" data-j="${j.id}" style="--c:${j.color}"><span class="rot">${j.nombre}</span><span class="pan"><img src="img/${j.id}.webp" alt="">${j === d ? '<span class="x2">Hoy da doble</span>' : ''}</span><span class="mando"><i></i><i></i><i></i><i></i></span><span class="pie">${marca(j, s) || (j === d ? j.pista : '<b>Sin estrenar</b>')}${q > 0 ? `<br>${q === 1 ? '1 ventaja lista' : q + ' ventajas listas'}` : ''}</span></button>`;
+    return `<button class="maq ${j === d ? 'dia' : ''}" data-j="${j.id}" style="--c:${j.color}"><span class="rot">${j.nombre}</span><span class="pan"><img src="img/${j.id}.webp" alt="">${j === d ? '<span class="x2">Hoy da doble</span>' : ''}</span><span class="mando"><i></i><i></i><i></i><i></i></span><span class="pie">${marca(j, s) || (j === d ? j.pista : '<b>Sin estrenar</b>')}${q > 0 ? `<br>${q === 1 ? '1 ventaja lista' : q + ' ventajas listas'}` : ''}</span></button>${j === d ? olimpo : ''}`;
   }).join('') + `<a class="maq larga" href="deshielo/index.html" style="--c:#2f6d8a"><span class="rot">El último deshielo</span><span class="pan"><img src="img/deshielo.webp" alt=""></span><span class="mando"><i></i><i></i><i></i><i></i></span><span class="pie"><b>Aventura con historia</b><br>Jugalo con el celular acostado y con audífonos.</span></a>`;
   $('vent').innerHTML = JUEGOS.map(j => { const v = j.ventaja, q = quedan(j.id); return `<div><img src="img/${j.id}.webp" alt=""><p><b>${v.nombre}</b><span>${j.nombre}. ${v.que}${q > 0 ? ` <em>Tenés ${q}.</em>` : ''}</span></p>${boton(j.id + ':*', v.precio)}</div>`; }).join('');
   // conserva dónde iba cada fila
@@ -399,12 +401,16 @@ addEventListener('visibilitychange', () => { if (document.hidden && listo) { cle
 } catch (e) {} })();
 
 /* ---------- Copia en un archivo ---------- */
+const entregar = async (f) => { // en iPhone se guarda con el menú de compartir; donde no se pueda, se descarga
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) {
+    try { await navigator.share({ files: [f] }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3e4); return true;
+};
 const DESHIELO = ['cp', 'suenos', 'terminado', 'mudo', 'calidad'];
 $('c-guardar').onclick = async () => {
-  const p = { sitio: 'maquinitas', ...paquete(), deshielo: Object.fromEntries(DESHIELO.map(k => [k, localStorage.getItem('deshielo.' + k)]).filter(q => q[1] !== null)) };
-  // .json no se puede compartir en todos los celulares, así que siempre se descarga
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(p)], { type: 'application/json' })); a.download = 'mis-maquinitas.json'; document.body.append(a); a.click(); a.remove();
-  aviso('Copia guardada en tus descargas');
+  const p = { sitio: 'maquinitas', ...paquete(), deshielo: Object.fromEntries(DESHIELO.map(k => [k, localStorage.getItem('deshielo.' + k)]).filter(q => q[1] !== null)), olimpo: leer('dioses-v1', null) };
+  if (await entregar(new File([JSON.stringify(p)], 'copia-arcade.json', { type: 'application/json' }))) aviso('Copia guardada');
 };
 $('c-traer').onclick = () => $('c-archivo').click();
 $('c-archivo').onchange = async e => {
@@ -412,8 +418,9 @@ $('c-archivo').onchange = async e => {
   try {
     const t = await f.text(), p = JSON.parse(t); if (p.sitio !== 'maquinitas' || t.includes('<')) throw 0;
     juntar(p); if (+(p.deshielo || {}).cp > +(localStorage.getItem('deshielo.cp') || 0)) for (const k of DESHIELO) if (p.deshielo[k] != null) localStorage.setItem('deshielo.' + k, p.deshielo[k]);
+    const o = p.olimpo, m = leer('dioses-v1', {}); if (o && ((o.ganadas || 0) > (m.ganadas || 0) || (o.paso || 0) > (m.paso || 0))) escribir('dioses-v1', o);
     aviso('Listo: tu progreso está aquí');
-  } catch (x) { aviso('Ese archivo no es una copia de tus maquinitas'); }
+  } catch (x) { aviso('Ese archivo no es una copia de esta página'); }
 };
 
 /* ---------- Instalar y jugar sin internet ---------- */
@@ -433,6 +440,19 @@ if ('serviceWorker' in navigator) {
     entra(); r.addEventListener('updatefound', () => { const n = r.installing; n && n.addEventListener('statechange', entra); });
   }).catch(() => {});
   navigator.storage?.persist?.().catch(() => {});
+  // El Olimpo cae pesa más que todo lo demás junto: se baja aparte, de a un archivo, y si se corta sigue la próxima vez
+  navigator.serviceWorker.ready.then(async () => {
+    const pon = t => { bajaTxt = t; if ($('baja')) $('baja').textContent = t; };
+    try {
+      const { version, archivos } = await (await fetch('olimpo/lista.json')).json(), c = await caches.open(version); let van = 0;
+      for (const u of archivos) {
+        while (abierto) await new Promise(r => setTimeout(r, 2000)); // que no le quite fluidez a un juego abierto
+        if (!await c.match(u)) { pon(`Bajando para jugar sin internet: ${Math.round(van / archivos.length * 100)} %`); const r = await fetch(u, { cache: 'reload' }); if (!r.ok) throw 0; await c.put(u, r); }
+        van++;
+      }
+      pon('Listo para jugar sin internet. Usá audífonos.');
+    } catch (e) { pon('Por ahora necesita internet.'); }
+  });
 }
 
 /* ---------- Inicio ---------- */

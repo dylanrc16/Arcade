@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Ragnarök: Fall of Olympus</title>
+<meta name="description" content="Juego de acción en 3D, en español, que mezcla la mitología nórdica y la griega. Yrsa, una guerrera sin dios, pelea contra guerreros ahogados y enfrenta a Talos, el coloso de bronce, en un fiordo donde cayó el Olimpo. Se golpea, se lanza un ancla que vuelve a la mano, se esquiva y se desvía con el escudo. Tiene tres fases, remates con cámara de cine y tres dificultades. Funciona en celular, computadora y con control.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(../letras/4d22d5f2f2.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../letras/f8d8d1b530.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(../letras/9f7357fc96.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Metamorphous';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../letras/516c63140f.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#141c24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="../iconos/192.png">
+<style>
+#menu h1 small{display:block;font-size:.46em;letter-spacing:.04em;line-height:1.3}
+:root{color-scheme:dark;--hueso:#f3e9d6;--tinta:#14202b;--oro:#e9b04c;--rojo:#c8382b;--runa:#4fe3d3;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#24384a;color:var(--hueso);font:500 17px/1.35 "Alegreya Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:none}
+#lienzo,#zona{position:fixed;inset:0;width:100%;height:100%;display:block}
+#zona{touch-action:none}
+button{font:700 17px/1.1 "Alegreya Sans",system-ui,sans-serif;color:var(--hueso);border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--hueso);outline-offset:3px}
+h1,h2,#nomA{font-family:Metamorphous,Georgia,serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance}
+.capa{position:fixed;inset:0;display:none;padding:calc(18px + var(--st)) calc(26px + var(--sr)) calc(18px + var(--sb)) calc(26px + var(--sl));overflow:auto}
+body[data-e=menu] #menu,body[data-e=muerte] #muerte,body[data-e=pausa] #pausa,body[data-e=fin] #fin,body[data-e=elige] #elige{display:flex}
+#menu{align-items:center;background:linear-gradient(90deg,rgba(14,26,38,.90) 0,rgba(14,26,38,.74) 34%,rgba(14,26,38,0) 62%)}
+.hoja{width:min(410px,100%);display:grid;gap:14px;margin:auto 0}
+#menu h1{font-size:clamp(42px,7.4vw,68px);color:#fff}
+.hoja p{margin:0;max-width:38ch}
+.prin{background:var(--rojo);color:#fff;font-size:21px;padding:15px 26px;min-height:54px;border-radius:4px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);text-align:left;width:min(300px,100%)}
+.prin:hover{background:#dc4536}.prin:active{transform:translateY(2px)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(340px,100%);border-bottom:2px solid rgba(243,233,214,.35)}
+.seg button{min-height:44px;padding:6px 4px;opacity:.75;border-bottom:4px solid transparent;margin-bottom:-2px}.seg button[aria-pressed=true]{opacity:1;border-color:var(--oro);color:#fff}
+.chico{display:flex;flex-wrap:wrap;gap:6px 20px}.chico button{min-height:44px;padding:0;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+#mejor{min-height:1.35em;font-size:16px}
+#muerte,#pausa,#fin{background:rgba(14,24,34,.80);justify-content:center;align-items:center}
+#muerte{background:rgba(52,12,12,.74)}
+#elige{background:rgba(10,20,28,.62);justify-content:center;align-items:center}#elige .hoja{width:min(720px,100%);gap:16px}#elige h2{font-size:clamp(30px,5.4vw,46px);color:#fff}#elige p{max-width:56ch}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.dos button{text-align:left;background:rgba(14,26,38,.88);border:2px solid var(--oro);border-radius:4px;padding:18px 20px;display:grid;gap:8px;align-content:start;min-height:120px}.dos button:hover,.dos button:focus-visible{background:rgba(74,50,20,.92)}.dos b{font:400 24px/1.1 Metamorphous,Georgia,serif;color:#fff}.dos span{font-weight:500;line-height:1.35}
+#runas{margin-top:8px;font-size:14px;font-weight:700;color:#bff5ee;text-shadow:0 1px 4px #000,0 0 2px #000}body:not(.cine) #lema{bottom:calc(74px + var(--sb));font-size:clamp(16px,2vw,19px)}body[data-f=a] #el u,body[data-f=a] #el .s{display:none}
+#muerte .hoja,#pausa .hoja,#fin .hoja{justify-items:start}
+#muerte h2,#pausa h2,#fin h2{font-size:clamp(34px,6vw,52px);color:#fff}
+dl{display:grid;grid-template-columns:auto auto;gap:4px 26px;margin:0;font-size:18px}dd{margin:0;font-weight:800;color:var(--oro);font-variant-numeric:tabular-nums}
+#pausa .hoja{width:min(560px,100%)}.tactil kbd{display:none}
+kbd{margin-right:8px;font:700 15px "Alegreya Sans",sans-serif;background:rgba(243,233,214,.16);border-radius:4px;padding:1px 7px}
+.ctl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:16px}
+/* marcador */
+#hud{position:fixed;inset:0;pointer-events:none;display:none}
+body[data-e=juego] #hud{display:block}
+body.cine #hud .sinC{opacity:0}.sinC{transition:opacity .25s}
+.barra{position:relative;height:12px;background:rgba(12,20,28,.72);transform:skewX(-24deg);overflow:hidden;border:1.5px solid rgba(243,233,214,.55)}
+.barra i{position:absolute;inset:0;transform-origin:0 50%}
+#yo{position:absolute;left:calc(20px + var(--sl));top:calc(16px + var(--st));width:min(250px,34vw)}
+#vida{background:linear-gradient(#e2574a,#a92a20)}#yo .f{height:7px;margin:4px 0 0 -4px;width:78%}#furia{background:var(--runa)}
+#el{position:absolute;left:50%;bottom:calc(16px + var(--sb));transform:translateX(-50%);width:min(430px,40vw);text-align:center}
+#el b{font:400 17px/1 Metamorphous,Georgia,serif;text-shadow:0 1px 6px #000,0 0 2px #000;display:block;margin-bottom:6px}
+#jr{background:#fff1cf}#jv{background:linear-gradient(#f0b04a,#b9661f)}#el .s{height:6px;margin:4px auto 0;width:70%}#ja{background:#f7e3a4}
+#caza{display:none;position:absolute;left:50%;bottom:calc(16px + var(--sb));transform:translateX(-50%);width:min(620px,52vw);grid-template-columns:1fr 1fr;gap:18px;text-align:center}body[data-f=c] #caza{display:grid}body[data-f=c] #el,body[data-f=n] #el{display:none}#caza b{font:400 16px/1 Metamorphous,Georgia,serif;text-shadow:0 1px 6px #000,0 0 2px #000;display:block;margin-bottom:6px}#caza .r{background:#fff1cf}#caza .v{background:linear-gradient(#e8eef6,#8fa4bd)}#cs .v{background:linear-gradient(#a5dff7,#3c84ad)}#caza .s{height:5px;margin:4px auto 0;width:70%}#caza .a{background:#f7e3a4;transform:scaleX(0)}#caza .caida{opacity:.4}
+#el .barra u{position:absolute;top:0;bottom:0;width:2px;background:rgba(12,20,28,.85)}
+#bPausa{position:absolute;right:calc(14px + var(--sr));top:calc(10px + var(--st));width:46px;height:46px;pointer-events:auto;padding:12px}
+#bPausa svg{width:22px;height:22px;display:block;filter:drop-shadow(0 1px 3px #000)}
+#dice{position:absolute;left:0;right:0;top:25%;text-align:center;font:400 clamp(21px,3.4vw,30px)/1.1 Metamorphous,Georgia,serif;text-shadow:0 2px 12px #000,0 0 3px #000;opacity:0}
+#dice.on{animation:dic 1.7s both}@keyframes dic{0%{opacity:0;transform:scale(1.35)}10%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
+#consejo{position:absolute;left:50%;top:calc(58px + var(--st));transform:translateX(-50%);max-width:min(520px,72vw);background:rgba(14,26,38,.86);padding:9px 18px;border-radius:4px;text-align:center;opacity:0;transition:opacity .3s;text-wrap:balance}#consejo.on{opacity:1}
+#remate{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);background:var(--oro);color:var(--tinta);font:800 21px/1.1 "Alegreya Sans",sans-serif;padding:12px 22px;border-radius:4px;animation:lat .55s infinite alternate}@keyframes lat{to{transform:translate(-50%,-50%) scale(1.07)}}
+#aviso{position:absolute;left:0;top:0;width:0;height:0;opacity:0;color:#ffd45a}#aviso.rojo{color:#ff4a2a}#aviso::before{content:"";position:absolute;width:44px;height:44px;left:-22px;top:-22px;background:currentColor;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
+#mira{position:absolute;left:0;top:0;width:0;height:0;opacity:0}#mira::before{content:"";position:absolute;width:20px;height:20px;left:-10px;top:-10px;border:2.5px solid var(--hueso);transform:rotate(45deg);box-shadow:0 0 5px rgba(0,0,0,.7),inset 0 0 5px rgba(0,0,0,.5)}#mira.corta::before{border-color:var(--runa);width:38px;height:38px;left:-19px;top:-19px;border-width:4px;animation:lat2 .3s infinite alternate}@keyframes lat2{to{transform:rotate(45deg) scale(1.2)}}
+#dano,#remB{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(190,25,15,.75));opacity:0;transition:opacity .3s}#remB{opacity:.5;animation:bajo 1s infinite alternate}@keyframes bajo{to{opacity:.25}}
+body.llena #yo .f{border-color:var(--runa);box-shadow:0 0 14px var(--runa);animation:fll .5s infinite alternate}@keyframes fll{to{filter:brightness(1.7)}}
+/* cine */
+#ba,#bb{position:fixed;left:0;right:0;height:0;background:#0a1118;transition:height .35s;pointer-events:none}#ba{top:0}#bb{bottom:0}.cine #ba,.cine #bb{height:9vh}
+#nombre{position:absolute;left:calc(6vw + var(--sl));bottom:17vh;opacity:0;transition:opacity .5s;text-shadow:0 2px 16px #000,0 0 4px rgba(0,0,0,.8);max-width:80vw}#nombre.on{opacity:1}#nomA{font-size:clamp(40px,8vw,76px);color:#fff}#nomB{font-size:clamp(16px,2.2vw,21px);margin-top:8px}
+#lema{position:absolute;left:50%;bottom:13vh;transform:translateX(-50%);width:min(620px,84vw);text-align:center;font-size:clamp(18px,2.6vw,23px);line-height:1.3;text-shadow:0 1px 8px #000,0 0 3px #000;opacity:0;transition:opacity .5s;text-wrap:balance}#lema.on{opacity:1}
+#nombre.on~#lema{bottom:auto!important;top:14vh}
+#salta{position:absolute;right:calc(18px + var(--sr));top:calc(9vh + 8px);display:none;pointer-events:auto;min-height:44px;padding:8px 14px;text-shadow:0 1px 5px #000}.cine #salta{display:block}
+/* botones táctiles */
+#botones{display:none}.tactil #botones{display:block}
+#botones button{position:absolute;pointer-events:auto;border-radius:50%;background:rgba(16,28,40,.62);border:2px solid rgba(243,233,214,.6);width:66px;height:66px;display:grid;place-items:center;align-content:center;font-size:13px;line-height:1;gap:1px;touch-action:none;padding:0}
+#botones svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#botones .ap{background:rgba(243,233,214,.42)}
+#bGolpe{right:calc(24px + var(--sr));bottom:calc(26px + var(--sb));width:92px!important;height:92px!important;background:rgba(200,56,43,.78)!important}#bGolpe svg{width:38px;height:38px}
+#bEsq{right:calc(128px + var(--sr));bottom:calc(20px + var(--sb))}
+#bAncla{right:calc(118px + var(--sr));bottom:calc(100px + var(--sb))}#bAncla.fuera{border-color:var(--runa);color:var(--runa)}
+#bEscu{right:calc(34px + var(--sr));bottom:calc(132px + var(--sb))}
+#bFuria{right:calc(204px + var(--sr));bottom:calc(56px + var(--sb));width:58px!important;height:58px!important;opacity:.45}#bFuria.lista{opacity:1;border-color:var(--runa);color:#062b29;background:var(--runa)!important;animation:lat3 .5s infinite alternate}@keyframes lat3{to{transform:scale(1.09)}}
+#palo{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;border:2px solid rgba(243,233,214,.4);background:rgba(16,28,40,.28);display:none}#palo.on{display:block}#perilla{position:absolute;left:30px;top:30px;width:48px;height:48px;border-radius:50%;background:rgba(243,233,214,.75)}
+.tactil #caza{width:min(340px,36vw);gap:12px}.tactil #caza b{font-size:14px;margin-bottom:4px}.tactil #el{width:min(300px,30vw)}.tactil #el b{font-size:15px;margin-bottom:4px}.tactil #consejo{max-width:min(460px,46vw)}
+@media(orientation:portrait){.dos{grid-template-columns:1fr}#menu{align-items:flex-end;background:linear-gradient(0deg,rgba(14,26,38,.94) 0,rgba(14,26,38,.80) 44%,rgba(14,26,38,0) 72%)}#menu .hoja{margin:auto 0 0}#yo{width:44vw}.tactil #el,.tactil #caza{bottom:auto;top:calc(58px + var(--st));width:76vw}.tactil #consejo{top:calc(112px + var(--st));max-width:88vw}#consejo{width:88vw}#nombre{bottom:24vh}}
+@media(max-height:430px){#mPod,#menu .his{display:none}#menu h1{font-size:42px}#menu .hoja{gap:9px;max-width:560px}#menu .chico{gap:0 20px}#runas{max-width:200px;font-size:12px}#fin .hoja{gap:8px;max-width:640px}#fin h2{font-size:32px}#fin dl{grid-template-columns:auto auto auto auto;gap:2px 16px}#fin p{max-width:none}}@media(max-height:380px){.dos button{min-height:90px;padding:12px 16px}.hoja{gap:9px}#menu h1{font-size:40px}#menu .his{display:none}.ctl{font-size:15px;gap:2px 12px}#consejo{font-size:15px}}
+#carB{display:block;width:220px;height:4px;margin:16px auto 0;background:#e9b04c;transform:scaleX(0);transform-origin:0 50%;transition:transform .25s}
+#carga{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#141c24;font:400 26px Metamorphous,Georgia,serif;z-index:5}
+@media(prefers-reduced-motion:reduce){#remate,#mira::before,#bFuria,#remB{animation:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"../lib/three-159.module.min.js"}}</script>
+</head><body data-e="carga">
+<canvas id="lienzo"></canvas><div id="zona"></div>
+<div id="hud">
+ <div id="dano"></div><div id="remB" hidden></div><div id="ba"></div><div id="bb"></div>
+ <div class="sinC"><div id="mira"></div><div id="aviso"></div>
+  <div id="yo" role="img" aria-label="Tu vida y tu furia"><div class="barra"><i id="vida"></i></div><div class="barra f"><i id="furia" style="transform:scaleX(0)"></i></div><div id="runas"></div></div>
+  <div id="el"><b id="elN">Talos</b><div class="barra"><i id="jr"></i><i id="jv"></i><u style="left:33%"></u><u style="left:66%"></u></div><div class="barra s"><i id="ja" style="transform:scaleX(0)"></i></div></div>
+  <div id="caza"><div id="ca"><b>Artemisa</b><div class="barra"><i class="r"></i><i class="v"></i></div><div class="barra s"><i class="a"></i></div></div><div id="cs"><b>Skadi</b><div class="barra"><i class="r"></i><i class="v"></i></div><div class="barra s"><i class="a"></i></div></div></div>
+  <div id="consejo" role="status"></div><div id="remate" hidden></div>
+  <div id="palo"><div id="perilla"></div></div>
+  <div id="botones">
+   <button id="bGolpe" data-a="golpe"><svg viewBox="0 0 24 24"><path d="M5 19 16 8M12 4c4 0 8 3 8 8l-4-4zM4 17l3 3"/></svg>Golpe</button>
+   <button id="bAncla" data-a="lanzar"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M12 6.5V21M4 13c0 5 4 8 8 8s8-3 8-8M2.5 15 4 12.5 6.500 14.500M21.500 15 20 12.500 17.500 14.500"/></svg><span>Lanzar</span></button>
+   <button id="bEsq" data-a="esquivar"><svg viewBox="0 0 24 24"><path d="M3 8h9M2 13h7M5 18h6M14 6l6 6-6 6"/></svg>Esquivar</button>
+   <button id="bEscu" data-a="cubrir"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.500"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg>Escudo</button>
+   <button id="bFuria" data-a="enfurecer"><svg viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/></svg>Furia</button>
+  </div>
+ </div>
+ <button id="bPausa" aria-label="Pausa"><svg viewBox="0 0 22 22"><path fill="#f3e9d6" d="M4 2h5v18H4zM13 2h5v18h-5z"/></svg></button>
+ <div id="dice" role="status"></div><div id="nombre"><div id="nomA"></div><div id="nomB"></div></div><div id="lema"></div><button id="salta">Saltar</button>
+</div>
+<main id="menu" class="capa"><div class="hoja">
+ <h1>Ragnarök<small>Fall of Olympus</small></h1>
+ <p class="his">El Ragnarök rompió el muro entre los mundos. Eres Yrsa, no le rezas a nadie, el mar está devolviendo a sus muertos y Talos cuida la orilla.</p>
+ <button class="prin" id="jugar">Empezar</button>
+ <div class="seg" role="group" aria-label="Dificultad"><button data-dif="h">Historia</button><button data-dif="g">Guerrera</button><button data-dif="r">Ragnarök</button></div>
+ <p id="mejor"></p><p id="mPod"></p>
+ <div class="chico"><button id="volver">Volver al arcade</button><button id="directo" hidden>Ir directo a Talos</button><button id="cap2" hidden>Capítulo 2: Los ojos en la grieta</button><button id="directo2" hidden>Ir directo a las cazadoras</button><button class="bSon"></button><button class="bPant">Pantalla completa</button></div>
+</div></main>
+<section id="pausa" class="capa"><div class="hoja"><h2>Pausa</h2>
+ <div class="ctl"><b>Golpe</b><span><kbd>J o clic</kbd>El cuarto seguido es el más fuerte. Corriendo, saltas al pegar.</span><b>Ancla</b><span><kbd>K o clic derecho</kbd>La lanzas y la llamas de vuelta.</span><b>Esquivar</b><span><kbd>Espacio</kbd>Con una dirección. Dos veces seguidas, ruedas.</span><b>Escudo</b><span><kbd>L o Shift</kbd>Justo antes del golpe, lo desvía.</span><b>Furia</b><span><kbd>F</kbd>Cuando la barra azul está llena.</span></div>
+ <p id="pPod"></p><button class="prin" id="sigue">Seguir peleando</button><div class="chico"><button class="bSon"></button><button class="bPant">Pantalla completa</button><button class="bMenu">Salir al inicio</button></div><p style="font-size:13px;opacity:.7">Voces creadas con elevenlabs.io</p></div></section>
+<section id="muerte" class="capa"><div class="hoja"><h2>Caíste</h2><p id="mTxt"></p><button class="prin" id="reint">Volver a levantarse</button><div class="chico"><button class="bMenu">Cambiar dificultad</button></div></div></section>
+<section id="fin" class="capa"><div class="hoja"><h2 id="fH"></h2><p id="fX"></p>
+ <dl><dt>Tiempo</dt><dd id="fT"></dd><dt>Mejor tiempo</dt><dd id="fM"></dd><dt>Caídas</dt><dd id="fC"></dd><dt>Dificultad</dt><dd id="fD"></dd></dl><p id="fP"></p>
+ <button class="prin" id="sig2" hidden>Seguir al capítulo 2</button><button class="prin" id="otra">Pelear otra vez</button><div class="chico"><button id="otraB">Pelear otra vez</button><button class="bMenu">Volver al inicio</button></div></div></section>
+<section id="elige" class="capa"><div class="hoja"><h2 id="eT"></h2><p id="eX"></p><div class="dos"><button id="eB0"></button><button id="eB1"></button></div></div></section>
+<div id="carga">Ragnarök: Fall of Olympus<br><small id="carT" style="font:500 17px 'Alegreya Sans',sans-serif">Despertando a Talos</small><i id="carB"></i></div>
+<script type="module">
+document.getElementById('volver').onclick=()=>{location.href='../index.html'};
+import('./juego.js').catch(e=>{console.error(e);const c=document.getElementById('carga');if(c)document.getElementById('carT').textContent='No se pudo cargar el juego. Revisa la conexión y vuelve a abrirlo.'});
+</script>
+</body></html>
