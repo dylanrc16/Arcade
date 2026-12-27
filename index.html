@@ -444,12 +444,18 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.ready.then(async () => {
     const pon = t => { bajaTxt = t; if ($('baja')) $('baja').textContent = t; };
     try {
-      const { version, archivos } = await (await fetch('olimpo/lista.json')).json(), c = await caches.open(version); let van = 0;
+      const lista = await fetch('olimpo/lista.json'), copia2 = lista.clone(), { version, archivos, sellos } = await lista.json(), c = await caches.open(version); let van = 0;
+      await c.put('olimpo/lista.json', copia2);
+      // de una versión anterior se aprovechan los archivos que no cambiaron
+      const viejas = [];
+      for (const k of await caches.keys()) if (k.startsWith('maquinitas-olimpo-') && k !== version) { const o = await caches.open(k), l = await o.match('olimpo/lista.json'); viejas.push({ k, o, sellos: l && (await l.json()).sellos || {} }); }
+      const igual = async u => { for (const v of viejas) if (v.sellos[u] === sellos[u]) { const r = await v.o.match(u); if (r) return r; } };
       for (const u of archivos) {
         while (abierto) await new Promise(r => setTimeout(r, 2000)); // que no le quite fluidez a un juego abierto
-        if (!await c.match(u)) { pon(`Bajando para jugar sin internet: ${Math.round(van / archivos.length * 100)} %`); const r = await fetch(u, { cache: 'reload' }); if (!r.ok) throw 0; await c.put(u, r); }
+        if (!await c.match(u)) { pon(`Bajando para jugar sin internet: ${Math.round(van / archivos.length * 100)} %`); const r = await igual(u) || await fetch(u, { cache: 'reload' }); if (!r.ok) throw 0; await c.put(u, r); }
         van++;
       }
+      for (const v of viejas) await caches.delete(v.k);
       pon('Listo para jugar sin internet. Usá audífonos.');
     } catch (e) { pon('Por ahora necesita internet.'); }
   });

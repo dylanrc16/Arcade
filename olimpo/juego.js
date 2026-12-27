@@ -43,7 +43,7 @@ const E=J.jefe,H=J.her,fx=J.fx,A=J.ahog=crearAhogados(J);const VIDA=4800;E.max=E
 const gA=crearAnfora(),mA=material({esc:1.6,refl:.8,cerca:1}),anf=[70,128,232,290,20].map((a,i)=>{const m=new THREE.Mesh(gA,mA);m.castShadow=true;m.position.set(Math.sin(a*.01745)*13.6,0,Math.cos(a*.01745)*13.6);m.rotation.y=i;esc.add(m);return {m,ok:1}});
 // ---------- capítulo 2: el bosque se arma la primera vez que se entra
 const ANF1=anf.map(a=>a.m.position.clone()),ANF2=[[-3.3,56],[3.4,33],[-11.5,6.5],[11.8,5.5],[1.5,-12.6]];
-const bosque=on=>{if(on&&!bos){bos=J.bos=crearBosque(J,mundo,bajo);J.clima=crearClima(J,mundo,bajo,bos.br)}J.cap=on?2:1;if(bos){bos.cierra(0);bos.g.visible=on;J.clima.limpia()}mundo.g1.visible=!on;E.o.raiz.visible=!on;mundo.fuegos(on?bos.br:null);esc.fog.density=on?.0125:.0085;esc.fog.color.set(on?'#1c2634':'#18202b');J.limite=on?bos.limite:circulo;
+const bosque=on=>{if(on&&!bos){bos=J.bos=crearBosque(J,mundo,bajo);J.clima=crearClima(J,mundo,bajo,bos.br)}J.cap=on?2:1;if(bos){bos.cierra(0,1);bos.g.visible=on;J.clima.limpia()}mundo.g1.visible=!on;E.o.raiz.visible=!on;mundo.fuegos(on?bos.br:null);esc.fog.density=on?.0125:.0085;esc.fog.color.set(on?'#1c2634':'#18202b');J.limite=on?bos.limite:circulo;
   anf.forEach((a,i)=>{if(on)a.m.position.set(ANF2[i][0]+(i<2?bos.cx(ANF2[i][1]):0),0,ANF2[i][1]);else a.m.position.copy(ANF1[i])});if(on)E.ubica(0,-500,0);mundo.sol.position.set(-11,17,9);mundo.sol.target.position.set(0,0,0)};
 J.anforas=(p,r)=>{let k=0;if(J.cap===2&&J.clima.enciende(p,r)){k=1;const n=J.clima.prendidos;if(n<3)J.dice('Fuego encendido: '+n+' de 3')}
   if(J.cap===2&&Z.furiosa)for(const c of bos.cols)if(c.viva&&Math.hypot(c.x-p.x,c.z-p.z)<1.02+r*.6){Z.tumba(c,H.at&&H.at.peso?2:1);k=1;break}
@@ -77,6 +77,7 @@ J.barras=on=>document.body.classList.toggle('cine',on);
 J.rojo=k=>{const e=$('dano');e.style.opacity=lim(k*1.2,.35,1);setTimeout(()=>e.style.opacity=0,110)};
 // tormenta: relámpagos lejanos, más seguidos en cada fase, y el trueno llega después
 let tor=7;const tormenta=dt=>{if((tor-=dt)>0)return;tor=[20,17,13,9][desde]*(.7+Math.random()*.7);const f=.35+Math.random()*.35;relT=Math.max(relT,f);J.tras(.5+Math.random()*1.3,()=>J.son.lejano())};
+J.calienta=g=>foto.calienta(g,esc,cam);
 let relT=0;J.relampago=()=>{relT=1};
 // consejos: cada uno sale una vez por partida nueva
 const visto=new Set();const TEC=()=>tactil||tocado;let tocado=false,mando=false;

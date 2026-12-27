@@ -87,7 +87,7 @@ export function crearEfectos(esc,bajo){
     rayo(a,b,g,al){rayo.visible=al>0;if(al<=0)return;rayo.position.copy(a);d.subVectors(b,a);const L=d.length();rayo.quaternion.setFromUnitVectors(z.set(0,1,0),d.normalize());rayo.scale.set(g,L,g);rm.uniforms.a.value=al},
     estela(a,b,on,col,g=1){tm.material.uniforms.g.value=g;if(on){hist.unshift([a.clone(),b.clone(),1]);if(col)tm.material.uniforms.c.value.setStyle(col,'')}if(hist.length>NT)hist.length=NT},
     furia(p,k,t){const v=k>.01;for(const m of aura){m.visible=v;if(v){m.position.set(p.x,p.y,p.z);m.material.uniforms.a.value=k*(.88+.12*Math.sin(t*21));m.material.uniforms.t.value=t}}rem.visible=v;if(v){rem.position.set(p.x,.045,p.z);rem.scale.setScalar(1.55+.35*k);rem.material.uniforms.t.value=t;rem.material.uniforms.a.value=k*.42}lFu.position.set(p.x,1.5,p.z);lFu.intensity=k*(13+Math.sin(t*17)*4+Math.sin(t*29)*3)},
-    limpia(){for(const l of [ani,avi,esq,des])for(const q of l){q.v=0;q.m.visible=false}rayo.visible=false},
+    limpia(){O.position.set(0,-99,0);O.scale.setScalar(0);O.updateMatrix();for(let i=0;i<NR;i++){rl[i].v=0;roc.setMatrixAt(i,O.matrix)}roc.instanceMatrix.needsUpdate=true;for(const l of [ani,avi,esq,des])for(const q of l){q.v=0;q.m.visible=false}rayo.visible=false},
     alto(px,fov){const v=px/(2*Math.tan(fov*Math.PI/360));chi.m.material.uniforms.al.value=v;pol.m.material.uniforms.al.value=v;nm.uniforms.al.value=v},
     paso(dt,t,cam){
       chi.paso(dt);pol.paso(dt);

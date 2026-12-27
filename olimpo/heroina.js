@@ -1,6 +1,7 @@
 // Yrsa: movimiento, golpes, ancla que regresa, escudo y animación.
 import * as THREE from 'three';
 import {crearYrsa,crearAncla} from './modelos.js';
+import {crearLunaAncla} from './luna.js';
 import {V,ik,pon,mira,lim,mez,suave,amor,angulo,mezcla,copia,cuadro} from './huesos.js';
 import {entre} from './forma.js';
 import {clip,dur} from './movs.js';
@@ -35,17 +36,19 @@ const MUE={h:[0,-.50,.0],hr:[.55,.1,0],t:[.85,.1,0],c:[.5,0,0],R:[-.30,.22,.55],
 const TIR1={h:[0,-.18,-.12],hr:[-.15,.1,0],t:[-.15,.1,0],R:[-.10,1.15,.55],a:[0,.05,1],b:[0,-1,0],L:[.12,1.10,.62],pI:[.7,-.6,-.2],fI:[.17,0,.42,-.15],fD:[-.18,0,-.25,0]};
 const TIR2={...TIR1,h:[0,-.3,-.35],hr:[-.4,.1,0],t:[-.3,-.1,0],R:[-.12,1.0,.25],L:[.10,.98,.32],fI:[.17,0,.35,-.25],fD:[-.18,0,-.45,.1]};
 const TRI={h:[0,.0,0],hr:[-.05,-.1,0],t:[-.18,-.1,0],c:[-.25,0,0],R:[-.30,1.88,.12],a:[-.05,1,.05],b:[0,0,1],L:[.38,1.0,.12],fI:[.14,0,.12,0],fD:[-.16,0,-.1,0]};
+// sostiene el ancla de pie frente a ella, con los brazos abiertos a los lados
+const FOR={...TRI,h:[0,-.03,0],hr:[0,.10,0],t:[.02,.16,0],c:[.06,-.10,0],R:[-.17,1.17,.44],a:[.04,1,.10],b:[1,0,.10],L:[-.13,.98,.43],pI:[.8,-.5,-.1],pD:[-.8,-.5,0]};
 const REZ={...TRI,R:[-.24,1.05,.36],a:[0,-1,.06],b:[0,.06,1],t:[.12,0,0],L:[.18,1.06,.36],pI:[.7,-.5,-.4],c:[.2,0,0]};
 
 const BO0=new THREE.Color('#ffdcb0'),BO1=new THREE.Color('#3ff0e4');
 export function crearHeroina(J){
-  const o=crearYrsa(),h=o.h,A=crearAncla(),anc=A.malla;J.esc.add(o.raiz,anc);
+  const o=crearYrsa(),h=o.h,A=crearAncla(),anc=A.malla,LU=crearLunaAncla();anc.add(LU.malla);J.esc.add(o.raiz,anc);
   const H={o,anc,pos:o.raiz.position,yaw:Math.PI,v:V(),vida:100,max:100,furia:0,enFuria:0,est:'libre',t:0,mov:0,inv:0,combo:0,comboT:0,cola:null,escT:9,escudo:0,arma:'mano',vivo:1,cine:null,impulso:V(),cd:0};
   const P=copia(B),Pa={},prev=copia(B);let tz=0,crr=0,lx=0,lz=0;const vA=V(),rs=[0,0,0,0],rv=[0,0,0,0],mR=new THREE.Matrix4(),qR=new THREE.Quaternion();let fas=0,cap=0,capV=0,trz=0,trV=0,ult=B;
   const W=(x,y,z,s=V())=>s.set(x,y,z).applyMatrix4(o.raiz.matrixWorld);
   const Dw=(x,y,z,s=V())=>s.set(x,y,z).transformDirection(o.raiz.matrixWorld);
   const mano=V(),pun=V(),med=V(),qA=new THREE.Quaternion(),mB=new THREE.Matrix4(),vx=V(),vy=V(),vz=V(),T=V(),U=V();
-  H.mano=mano;H.punta=pun;
+  H.mano=mano;H.punta=pun;H.luna=LU;H.ancMat=A.mat;H.forja=null; // forja: [cuánto se ve la plata, calor] mientras dura la escena
   const va={e:'mano',v:V(),t:0,hueso:null,loc:new THREE.Matrix4(),giro:0,p0:V()};H.va=va;
 
   H.pon=(x,z,yaw)=>{H.pos.set(x,0,z);H.yaw=yaw;o.raiz.rotation.y=yaw};
@@ -268,6 +271,7 @@ export function crearHeroina(J){
   function fin(dt){
     pose(dt);aplica(dt);
     if(H.arma==='mano'){anc.position.copy(mano);anc.quaternion.copy(qA)}else vuelo(dt);
+    {const q=H.forja;LU.malla.visible=q?q[0]>.01:!!J.pod.luna;if(LU.malla.visible){LU.pon(q?q[0]:1,q?q[1]:0);LU.cuerda.visible=!q||q[2]>0;LU.cuerda.material.uniforms.a.value=q?q[2]:.55+.25*Math.sin(J.t*3)+(H.arma==='aire'?1:0);LU.cuerda.material.uniforms.t.value=J.t}}
     anc.updateMatrixWorld();pun.set(0,.74,0).applyMatrix4(anc.matrixWorld);med.set(0,.5,.3).applyMatrix4(anc.matrixWorld);
     T.set(0,.15,0).applyMatrix4(anc.matrixWorld);
     const on=H.est==='ataque'&&!H.at.pu&&H.t<H.at.imp+.1&&H.t>.04||H.arma==='aire';
@@ -346,7 +350,7 @@ export function crearHeroina(J){
   H.filma=(n,m,ex={})=>t=>{const c=clip(CA,n,cuadroDe(m,t)/30);c.c=[0,0,0];c.dos=[0];c.h[1]-=.05;return Object.assign(c,ex)};
   H.jala=(A0,B0,s,per)=>t=>{const u=lim(t/s,0,1),f=(t%per)/per,g=f<.35?1-(1-f/.35)**3:1-suave((f-.35)/.65),k=lim(u*.75+g*.30*(.4+.6*u),0,1.1),r=mezcla({},{...B,...A0},{...B,...B0},k);const tem=Math.sin(t*47)*.006*(.4+g);r.L[0]+=tem;r.R[1]+=tem;r.t[1]+=Math.sin(t*2.2)*.05;return r};
   H.vibra=(p,q=1)=>t=>{const r=copia({...B,...p}),s=Math.sin(t*2.3);r.h[1]+=s*.010*q;r.t[0]+=s*.025*q;r.t[1]+=Math.sin(t*1.1)*.03*q;r.R[1]+=s*.015*q;return r};
-  H.poses={ALTO,BAJO,TIR1,TIR2,TRI,REZ,B,ROD,CLV};
+  H.poses={FOR,TRL:{...TRI,b:[1,0,.12]},ALTO,BAJO,TIR1,TIR2,TRI,REZ,B,ROD,CLV};
   H.actua=(p,m=.12)=>{Object.assign(prev,copia(P));H.t=0;H.mez=m;H.pose=p};
   return H;
 }

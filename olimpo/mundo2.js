@@ -117,7 +117,7 @@ export function crearBosque(J,mundo,bajo){
   const B={g,br,pte,remo,z0:112,cruz:0,muros,get zona(){return zona},cx,alt:alt2,dist,choca:(x,z,r=0)=>cho.some(c=>!c[3]&&Math.hypot(x-c[0],z-c[1])<c[2]+r),cols,
     rompe(c){if(!c.viva)return;c.viva=0;c.c[3]=1;c.m.visible=false;c.re.visible=true;for(let y=.4;y<c.top;y+=.8)J.fx.rocas(T.set(c.x,y,c.z),bajo?7:11,'#a8a196',6,.30);J.fx.polvo(T.set(c.x,.3,c.z),18,5,1.8);J.son.rompe();J.son.piedra(1.3);J.sacude(1);J.vibra([40,30,80])},
     repara(){for(const c of cols){c.viva=1;c.vida=4;c.c[3]=0;c.m.visible=true;c.re.visible=false;c.m.position.x=c.x}},
-    cierra(n){zona=n;for(const m of norte)m.visible=n!==2;const q=[n===1,n===1,n===2,n===3,n===3];muros.forEach((w,i)=>{if(q[i]&&!w.q){J.son.hielo(1.1);J.sacude(.5);for(let k=0;k<5;k++)J.fx.rocas(T.set(w.c+entre(-w.w,w.w),.4,w.z),5,'#a5dcf5',5,.2)}else if(!q[i]&&w.q){J.son.hielo(.9);for(let k=0;k<6;k++)J.fx.rocas(T.set(w.c+entre(-w.w,w.w),1,w.z),9,'#a5dcf5',6,.28)}w.q=q[i]?1:0;if(!w.q){w.k=0;w.m.visible=false}})},
+    cierra(n,mudo){const lej=w=>!mudo&&Math.abs(J.cam.position.z-w.z)>4;zona=n;for(const m of norte)m.visible=n!==2;const q=[n===1,n===1,n===2,n===3,n===3];muros.forEach((w,i)=>{if(q[i]&&!w.q){if(!mudo){J.son.hielo(1.1);J.sacude(.5)}if(lej(w))for(let k=0;k<5;k++)J.fx.rocas(T.set(w.c+entre(-w.w,w.w),.4,w.z),5,'#a5dcf5',5,.2)}else if(!q[i]&&w.q){if(!mudo)J.son.hielo(.9);if(lej(w))for(let k=0;k<6;k++)J.fx.rocas(T.set(w.c+entre(-w.w,w.w),1,w.z),9,'#a5dcf5',6,.28)}w.q=q[i]?1:0;if(!w.q){w.k=0;w.m.visible=false}})},
     limite(p,m=0){
       if(zona===2){const r=Math.hypot(p.x,p.z),q=RA-.7-m;if(r>q){p.x*=q/r;p.z*=q/r}}
       else if(zona!==3&&dHu(p.x,p.z)+m<=0);

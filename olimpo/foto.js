@@ -58,5 +58,7 @@ export function crearFoto(ren,bajo){
     uF.t.value=main.texture;uF.b.value=mip[0].texture;uF.r.value=hay?ray.texture:negro;uF.ha.value=ha?1:0;uF.fb.value=.16*F.brillo;uF.ex.value=F.expo;uF.T.value=t;uF.ro.value=F.rojo;uF.fu.value=F.furia;uF.rt.value=t%100.;
     usa(fin,null);ren.shadowMap.autoUpdate=sh;
   }
+  // deja listos los programas de algo que aparecerá pronto, para que la escena no se trabe
+  F.calienta=(g,esc,cam)=>{if(!main||!ren.compileAsync)return;try{ren.setRenderTarget(main);ren.compileAsync(g,cam,esc).catch(()=>{})}catch(e){}ren.setRenderTarget(null)};
   return F;
 }

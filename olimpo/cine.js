@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {V,lim,mez,suave,amor} from './huesos.js';
 import {entre} from './forma.js';
+import {crearForja} from './luna.js';
 import {BA,ARR,DOR,RUG,CAE} from './jefe.js';
 
 const TIRO=[[0,4],[.36,16.5],[.47,18.5],[.55,22],[.72,25.5],[1.05,30]],CLAVA=[[0,2],[.14,8],[.28,16],[.36,19],[.46,23.4],[.60,25],[1,26.5]];
@@ -125,12 +126,49 @@ export function crearEscenas(J){
   // se rinden, confiesan y entregan la flecha
   let cu=null;const cuervos=()=>{if(!cu){cu=[0,1].map(()=>{const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:'#030406',side:2,fog:false}),al=s=>{const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute([0,0,.35,s*1.1,0,.25,0,0,-.35,s*1.1,0,.25,s*2.3,0,-.35,s*.9,0,-.30,0,0,-.35,s*1.1,0,.25,s*.9,0,-.30],3));return new THREE.Mesh(b,m)},c=new THREE.Mesh(new THREE.ConeGeometry(.22,1.9,6).rotateX(Math.PI/2),m);g.a=[al(1),al(-1)];g.add(...g.a,c);J.esc.add(g);return g})}cu.forEach((g,i)=>{g.visible=true;let t=0;g.userData.paso=dt=>{t+=dt;const p=-5.5+t*3.1-i*1.9;g.scale.setScalar(.72);g.position.set(p,12.6+Math.sin(t*.8+i)*.4+i*.9,-20-i);g.rotation.y=Math.PI/2;const f=Math.sin(t*7+i*2)*.6;g.a[0].rotation.z=f;g.a[1].rotation.z=-f;if(t>9)g.visible=false};J.piezas.push(g)})};
   C.finCaza=()=>{const A=J.ahog,h=A.todos[4],k=A.todos[5];A.caza.limpia();fx.limpia();tomaArma();J.barras(true);for(const [e,x,z,y] of [[h,-1.15,-1.9,.25],[k,1.25,-2.1,-.25]]){e.pos.set(x,0,z);e.yaw=y;e.vel.set(0,0,0);e.imp.set(0,0,0);e.alto=0;if(e.est!=='rendida')e.est='rendida';e.t=2;e.gol=0}H.est='libre';H.vivo=1;H.pon(0,1.5,Math.PI);quieta();
-    let g=0;const fin=()=>{H.gesto=null;J.lema('');J.pod.luna=1;J.ganaBosque()};
-    corre([[.5,()=>J.habla('r5')],[4.5,()=>{J.habla('y11');H.gesto={fuerza:.4}}],[6.1,()=>J.habla('s5')],[10.6,cuervos],[12.6,()=>{J.habla('y12');H.gesto={fuerza:.45}}],[15.0,()=>{H.actua(H.vibra(PO.TRI),.8);son.furia();for(let i=0;i<10;i++)J.tras(i*.14,()=>{for(let j=0;j<9;j++)fx.iman(h.pecho.clone().add(V(entre(-.5,.5),entre(-.3,.5),entre(-.5,.5))),()=>H.punta,'#cfe2ff')})}],
-      [16.7,()=>{J.titulo('Flecha de luna','Tu ancla ahora salta de un enemigo a otro');son.victoria();J.sacude(.4);fx.destello(H.punta,1.9,'#dcecff',.7);fx.onda(H.pos,7,'#bcd8ff',.9);J.pod.luna=1}],[17.6,()=>J.habla('n10')],[24.4,()=>{J.relampago();son.trueno()}]],
-      [[0,()=>V(2.6,1.5,4.4),()=>V(0,1.0,-1.6),48],[1.6,()=>V(2.2,1.4,3.8),()=>V(0,.95,-1.6),44],[1.61,ante(h,.45,.02,1.15),ante(h,0,-.05,0),34,1],[4.3,ante(h,.30,.02,.95),ante(h,0,-.05,0),31],[4.31,cara(-.34,-.06,.95),cara(0,-.02,0),32,1],[6.0,cara(-.28,-.04,.88),cara(0,-.01,0),30],[6.01,ante(k,-.45,.02,1.15),ante(k,0,-.05,0),34,1],[10.5,ante(k,-.30,.02,.98),ante(k,0,-.05,0),31],[10.51,()=>V(1.6,1.0,6.5),()=>V(-4,17,-60),46,1],[12.4,()=>V(1.6,1.0,6.5),()=>V(2,18,-60),44],[12.41,cara(.34,-.02,.95),cara(0,-.02,0),32,1],[14.8,cara(.26,-.01,.84),cara(0,-.01,0),30],
-       [14.81,()=>V(-2.6,.9,4.3),()=>V(0,1.45,.6),44,1],[20,()=>V(-1.6,1.0,4.9),()=>V(0,1.6,0),46],[25.5,()=>V(-.6,2.6,9.5),()=>V(0,4.5,-10),52]],25.5,fin);salta(fin)};
+    H.forja=[0,0,0];let F=null;const ACERO=H.ancMat.userData.u,T0=14.8,q=(t,f)=>[T0+t,f],W=(a,b,c)=>()=>V(a,b,c);
+    const fin=()=>{H.gesto=null;H.forja=null;ACERO.uGolpe.value=0;if(F)F.fin();h.sinArma=1;J.lema('');J.pod.luna=1;J.ganaBosque()};
+    // ---- la forja: el arco sube, se derrite bajo la luna y abraza el ancla en tres golpes
+    const base=V(),alto=V(),ej=V(),ob=V(),qa=new THREE.Quaternion(),qb=new THREE.Quaternion(),eu=new THREE.Euler();let ft=0,cal=0,ver=0,hilo=0,pv=0;
+    const ancla=(y,s=V())=>s.set(0,y,0).applyMatrix4(H.anc.matrixWorld);
+    const listo=()=>{F=crearForja(J,h.o.arma.geometry);F.v.uK.value=0;J.calienta(F.g);H.luna.malla.visible=true;J.calienta(H.luna.malla)};
+    const prende=()=>{F.v.uK.value=1;F.arco.position.copy(h.o.arma.position);F.arco.quaternion.copy(h.o.arma.quaternion);F.arco.scale.copy(h.o.arma.scale);base.copy(F.arco.position);qa.copy(F.arco.quaternion);h.sinArma=1;ft=0;
+      F.cada=dt=>{ft+=dt;const a=F.arco,t=ft;ancla(.52,ob);ancla(0,F.uc.B.value);ej.set(0,1,0).transformDirection(H.anc.matrixWorld);F.uc.Y.value.copy(ej);
+        // sube despacio, vuela y se queda flotando detrás del ancla
+        const s1=suave(lim(t/1.7,0,1)),s2=suave(lim((t-1.7)/1.35,0,1));alto.set(base.x,1.55+Math.sin(t*2.2)*.05,base.z);const x=ob.x,y=ob.y+.16+Math.sin(t*2)*.03,z=ob.z-.34;
+        a.position.lerpVectors(base,alto,s1);a.position.set(a.position.x+(x-a.position.x)*s2,a.position.y+(y-a.position.y)*s2+Math.sin(s2*Math.PI)*.9,a.position.z+(z-a.position.z)*s2);
+        eu.set(0,t*2.2*(1-s2)+Math.PI/2*s2,Math.PI/2*s2);qb.setFromEuler(eu);a.quaternion.copy(qa).slerp(qb,s1);F.uc.A.value.copy(a.position);
+        const d=lim((t-3.35)/1.9,0,1);F.v.uK.value=1-d;F.v.uCal.value=Math.max(.10*s1+.35*lim((t-1.7)/1.3,0,1),lim((t-2.9)/.6,0,1)*.85);
+        F.ci=lim((t-3.3)/2.5,0,1);F.ciA=lim((t-3.3)/.3,0,1)*(1-lim((t-5.6)/.3,0,1));
+        F.haz.position.set(ob.x,0,ob.z);F.hz=lim((t-2.7)/.7,0,1)*(t<8.6?1:Math.max(0,1-(t-8.6)/1.6))*.9;F.hzB=28*(1-suave(lim((t-2.7)/.75,0,1)));
+        F.sel.position.set(0,.03,0);F.sa=lim((t-3.4)/.5,0,1)*(1-lim((t-12.5)/2.5,0,1));F.sk=lim((t-3.4)/1.4,0,1);
+        cal=Math.max(0,cal-dt*.62);pv+=(ver-pv)*(1-Math.exp(-9*dt));H.forja[0]=pv;H.forja[1]=cal;H.forja[2]=hilo>0?hilo=Math.max(.8,hilo-dt*2.4):0;ACERO.uTinte.value.set('#9cc4ff');ACERO.uGolpe.value=cal*cal*.55;
+        F.p0.copy(ob).setY(ob.y+.2);F.p0.z-=.75;F.luz=t<1.7?0:(5*lim((t-1.7)/1.2,0,1)+12*cal+7*F.hz)*(t<13?1:Math.max(0,1-(t-13)/2));
+        if(t>.2&&t<3.3&&Math.random()<dt*46)fx.brasa(V(a.position.x+entre(-.12,.12),a.position.y+entre(-.6,.6)*(.2+s1*.8),a.position.z+entre(-.12,.12)),'#cfe2ff',.8,-.5);
+        if(t>3.4&&t<5.5&&Math.random()<dt*60)fx.brasa(V(a.position.x+entre(-.6,.6),a.position.y+entre(-.08,.08),a.position.z),'#e8f2ff',1,-1.2);
+        if(cal>.25&&Math.random()<dt*50)fx.brasa(ancla(entre(.3,.75)).add(V(entre(-.4,.4),0,0)),'#dcecff',.9,1.6);
+        const l=lim((t-8.55)/.8,0,1);F.lu=l*(1-.8*lim((t-11.0)/.5,0,1))*(1-lim((t-13)/1.2,0,1));F.lk=suave(l);F.luna.position.set(H.pos.x-.05,3.0+l*.25,H.pos.z+2.6);F.luna.rotation.y=0}};
+    const golpe=n=>()=>{cal=1;ver=[.52,1,1][n];if(n===2)hilo=3;const p=n===2?ancla(.5):ancla(.55).add(V(n?.38:-.38,0,0));H.gesto={fuerza:1,abre:n===2?.5:.1};fx.destello(p,n===2?1.3:.5,'#e6f0ff',n===2?.4:.24,n*.6);fx.chispas(p,n===2?80:46,'#dcecff',n===2?8:6,{vida:1.5});fx.chispas(p,24,'#8fc0ff',4,{vida:2});fx.onda(H.pos,n===2?9:4.5,'#bcd8ff',n===2?.8:.5,1.1);
+      J.sacude([.5,.6,1.1][n]);J.pausa_golpe(n===2?.12:.07);J.vibra(n===2?[60,30,110]:35);son.desvio();son.piedra(n===2?1.1:.5);if(n===2){son.golpazo();J.relampago();son.trueno();fx.polvo(H.pos,12,8,.8)}};
+    const alza=()=>{H.actua(H.vibra(PO.TRL,1.3),.34);H.gesto={fuerza:1,abre:.35};son.furia()};
+    const estalla=()=>{cal=1;const p=H.punta;J.titulo('Flecha de luna','Tu ancla ahora salta de un enemigo a otro');son.victoria();son.golpazo();J.relampago();J.sacude(1);J.lento(.45,.7);J.vibra([40,30,140]);fx.destello(p,1.7,'#eaf3ff',.6);fx.onda(H.pos,11,'#dcecff',1,1.2);fx.chispas(p,90,'#e6f0ff',9,{vida:1.8});fx.polvo(H.pos,10,8,.8);J.pod.luna=1};
+    const pa=(x,y,z)=>()=>ancla(.5).add(V(x,y,z));
+    corre([[.2,listo],[.5,()=>J.habla('r5')],[4.5,()=>{J.habla('y11');H.gesto={fuerza:.4}}],[6.1,()=>J.habla('s5')],[10.6,cuervos],[12.6,()=>{J.habla('y12');H.gesto={fuerza:.45}}],
+      q(0,()=>{prende();son.carga();son.hielo(.3)}),q(.5,()=>{H.gesto={fuerza:.15};H.actua(H.vibra(PO.FOR,.6),.7)}),q(1.7,()=>{son.lanza();son.zum(0)}),q(2.75,()=>{son.rayo();J.sacude(.3)}),q(3.35,()=>{son.hielo(.5);H.gesto={fuerza:.5}}),q(4.4,()=>son.carga()),
+      q(5.75,golpe(0)),q(6.45,golpe(1)),q(7.25,golpe(2)),q(8.05,alza),q(8.55,estalla),q(10.1,()=>{H.gesto={fuerza:.2};J.habla('n10')}),q(17.2,()=>{J.relampago();son.trueno()})],
+      [[0,()=>V(2.6,1.5,4.4),()=>V(0,1.0,-1.6),48],[1.6,()=>V(2.2,1.4,3.8),()=>V(0,.95,-1.6),44],[1.61,ante(h,.45,.02,1.15),ante(h,0,-.05,0),34,1],[4.3,ante(h,.30,.02,.95),ante(h,0,-.05,0),31],[4.31,cara(-.34,-.06,.95),cara(0,-.02,0),32,1],[6.0,cara(-.28,-.04,.88),cara(0,-.01,0),30],[6.01,ante(k,-.45,.02,1.15),ante(k,0,-.05,0),34,1],[10.5,ante(k,-.30,.02,.98),ante(k,0,-.05,0),31],[10.51,()=>V(1.6,1.0,6.5),()=>V(-4,17,-60),46,1],[12.4,()=>V(1.6,1.0,6.5),()=>V(2,18,-60),44],[12.41,cara(.34,-.02,.95),cara(0,-.02,0),32,1],[T0-.02,cara(.26,-.01,.84),cara(0,-.01,0),30],
+       // el arco se levanta de la nieve
+       [T0,()=>V(base.x-.2,.42,base.z+2.1),()=>F?F.arco.position.clone():base.clone(),40,1],[T0+1.95,()=>V(base.x+.3,.95,base.z+2.5),()=>F.arco.position.clone(),44],
+       // llega al ancla y se derrite
+       [T0+1.96,W(1.35,1.05,-1.15),()=>ancla(.5).lerp(F.arco.position,.45),58,1],[T0+3.3,W(.75,1.25,-1.15),pa(0,.12,0),50],[T0+5.7,W(-.45,1.42,-.95),pa(0,.02,0),40],
+       // tres golpes, tres cortes
+       [T0+5.71,pa(-.66,.06,-1.30),pa(-.08,.06,0),36,1],[T0+6.40,pa(-.58,.08,-1.18),pa(-.08,.06,0),35],[T0+6.41,pa(.66,.14,-1.28),pa(.08,.06,0),36,1],[T0+7.2,pa(.56,.12,-1.16),pa(.08,.06,0),35],[T0+7.21,W(.1,.42,-1.15),W(0,1.45,1.3),62,1],[T0+8.0,W(.1,.36,-1.35),W(0,1.55,1.3),62],
+       // la alza con la luna a la espalda
+       [T0+8.01,W(-.7,.32,-1.0),W(0,1.95,1.5),64,1],[T0+11.4,W(.35,.34,-1.6),W(0,2.05,1.5),64],
+       // cómo quedó
+       [T0+11.41,pa(-1.15,-.10,-1.15),pa(0,-.02,0),40,1],[T0+14.0,pa(.95,.06,-1.25),pa(0,-.02,0),40],
+       [T0+14.01,()=>V(-2.0,1.0,4.9),()=>V(0,1.6,0),46,1],[T0+18.6,()=>V(-.6,2.6,9.5),()=>V(0,4.5,-10),52]],T0+18.6,fin);salta(fin)};
   C.remate=n=>{son.zum(1);son.nivel('cine');son.golpazo();J.lento(1,0);{const R=Math.hypot(E.pos.x,E.pos.z);if(R>7){E.reb=null;E.ubica(E.pos.x*6/R,E.pos.z*6/R,Math.atan2(-E.pos.x,-E.pos.z))}}J.des.limpia();(n===1?rem1:n===2?rem2:rem3)()};
-  C.corta=()=>{act=null;H.gesto=null;son.calla();H.pose=null;H.cine=null;H.mira=null;J.barras(false)};
+  C.corta=()=>{act=null;H.gesto=null;H.forja=null;H.ancMat.userData.u.uGolpe.value=0;J.luzN.intensity=0;J.luzN.color.set('#ff8a2a');son.calla();H.pose=null;H.cine=null;H.mira=null;J.barras(false)};
   return C;
 }
